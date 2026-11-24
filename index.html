@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทำไมต้องอะโวคาโด?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600&family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful field-explorer game, warm and encouraging, facts kept careful
+   IDEA: an explorer's mission notebook - five stamped missions, one avocado cut open on the bench
+   PICTURE: a large halved avocado with tappable nutrient hotspots; mascot "Nong Avo" guides each stage
+   COLOUR and TYPE: avocado skin green dominant, flesh lime support, coral accent; Mitr headings, Sarabun body
+   LAYOUT: deep-green header band with mission tracker, one stage card at a time, stacked under 600px */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef4d6,#111e0e);--ink:light-dark(#1d3313,#eef4d6);--soft:light-dark(#4b5e3c,#b9c9a3);
+--card:light-dark(#ffffff,#1a2c15);--line:light-dark(#d3e0b0,#2e4626);
+--skin:#2f5a1c;--skin2:#1f3f12;--flesh:#d6e889;--flesh2:#f2f6c4;--pit:#8a5330;--acc:#ff6b3d;--acc-ink:#fff;
+--ok:light-dark(#2f7d32,#7fd483);--bad:light-dark(#c2410c,#ff9f7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Sarabun",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Mitr","Sarabun",sans-serif;font-weight:500;line-height:1.15;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(26px,4vw,36px)}h3{font-size:21px}
+p{margin:0 0 .8em;max-width:68ch}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header{background:var(--skin);color:#f2f6c4;padding-bottom:0}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.top p{color:#d6e889;font-size:18px}
+.mascot{width:clamp(96px,16vw,150px);height:auto}
+.track{display:flex;gap:8px;margin-top:22px;overflow-x:auto;padding-bottom:16px}
+.step{flex:1 0 132px;display:flex;gap:10px;align-items:center;min-height:56px;padding:8px 12px;border-radius:14px;border:2px solid #4d7a33;background:transparent;color:#d6e889;font:500 15px/1.25 "Mitr",sans-serif;text-align:start;cursor:pointer}
+.step b{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#4d7a33;color:#f2f6c4;font-weight:600}
+.step[disabled]{opacity:.45;cursor:not-allowed}
+.step.on{background:var(--flesh);color:var(--skin2);border-color:var(--flesh)}.step.on b{background:var(--skin);}
+.step.done b{background:var(--acc)}
+.stage{display:none}.stage.show{display:block;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.stage.show{animation:none}.spot{animation:none!important}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px)}
+.guide{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px}
+.guide svg{flex:none;width:64px;height:76px}
+.bubble{background:var(--card);border:1px solid var(--line);border-radius:4px 18px 18px 18px;padding:12px 16px;max-width:62ch}
+.bubble p:last-child{margin:0}
+button{font:inherit;color:inherit}
+.btn{min-height:48px;padding:10px 22px;border-radius:999px;border:0;background:var(--acc);color:var(--acc-ink);font:500 17px "Mitr",sans-serif;cursor:pointer}
+.btn[disabled]{background:var(--line);color:var(--soft);cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.opts{display:grid;gap:10px;margin:14px 0}
+.opt{min-height:48px;text-align:start;padding:12px 16px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:17px}
+.opt:hover:not([disabled]){border-color:var(--skin)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--card))}
+.opt.pick{border-color:var(--skin);background:color-mix(in srgb,var(--flesh) 35%,var(--card))}
+.note{border-left:4px solid var(--acc);padding:10px 14px;background:color-mix(in srgb,var(--acc) 8%,var(--card));border-radius:0 12px 12px 0;margin:12px 0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-top:18px}
+.muted{color:var(--soft);font-size:15px}
+/* stage 2 */
+.lab{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.avo{position:relative;max-width:420px;width:100%;margin:0 auto;aspect-ratio:400/500}
+.avo svg{position:absolute;inset:0;width:100%;height:100%}
+.spot{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--acc);color:#fff;font:600 22px "Mitr",sans-serif;cursor:pointer;box-shadow:0 4px 12px #0004;animation:pulse 1.8s infinite}
+.spot.seen{background:var(--skin);animation:none}
+.spot.cur{outline:4px solid var(--acc);outline-offset:3px}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #ff6b3d33}}
+.fact .big{font:600 clamp(34px,5vw,46px)/1 "Mitr",sans-serif;color:var(--skin);margin:6px 0 4px}
+:root[data-theme=dark] .fact .big{color:var(--flesh)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .fact .big{color:var(--flesh)}}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 12px}
+.meter i{display:block;height:100%;background:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{padding:4px 12px;border-radius:999px;background:var(--line);font-size:14px}
+.chip.ok{background:var(--skin);color:#f2f6c4}
+/* stage 3 */
+.myth{font:500 clamp(21px,3vw,27px)/1.35 "Mitr",sans-serif;margin:8px 0 16px}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tf .opt{text-align:center;font:500 19px "Mitr",sans-serif;min-height:64px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.r{background:var(--ok)}.dots i.w{background:var(--bad)}.dots i.c{outline:2px solid var(--acc);outline-offset:2px}
+/* stage 4 */
+.kitchen{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,32px);align-items:start}
+.plate{max-width:360px;margin:0 auto}
+.plate svg{width:100%;height:auto;display:block}
+.group h3{font-size:17px;margin:14px 0 6px}
+.foods{display:flex;flex-wrap:wrap;gap:8px}
+.food{min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);cursor:pointer;font-size:16px}
+.food[aria-pressed=true]{border-color:var(--skin);background:var(--skin);color:#f2f6c4}
+.slider{display:grid;gap:6px;margin-top:6px}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+.portion{font:500 18px "Mitr",sans-serif}
+.checks{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}
+.checks li{display:flex;gap:10px;align-items:flex-start}
+.checks li::before{content:"";flex:none;width:20px;height:20px;margin-top:3px;border-radius:50%;background:var(--line)}
+.checks li.ok::before{background:var(--ok)}.checks li.warn::before{background:var(--bad)}
+/* stage 5 */
+.q{border-top:1px solid var(--line);padding:16px 0}
+.q h3{font-size:19px}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center;margin-bottom:10px}
+.medal{width:120px;height:120px}
+.score{font:600 clamp(40px,7vw,56px)/1 "Mitr",sans-serif}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.sum div{background:color-mix(in srgb,var(--flesh) 25%,var(--card));border-radius:14px;padding:12px 14px;font-size:16px}
+#result{scroll-margin-top:20px}
+/* motion + sound */
+.snd{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #4d7a33;background:transparent;color:#d6e889;font:500 15px "Mitr",sans-serif;cursor:pointer}
+.snd svg{width:20px;height:20px}.snd[aria-pressed=false] .wv{display:none}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+.mascot,.guide svg,.fcard svg,#plate{overflow:visible}
+.mascot{animation:float 3.2s ease-in-out infinite}
+.guide svg{animation:float 3.8s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px) rotate(3deg)}}
+.eyes{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.arm{transform-box:fill-box;transform-origin:0% 100%;animation:wave 2.6s ease-in-out infinite}
+@keyframes wave{0%,55%,100%{transform:rotate(0)}65%,85%{transform:rotate(-28deg)}75%{transform:rotate(8deg)}}
+.guide svg.hop,.mascot.hop{animation:hop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{30%{transform:translateY(-20px) scale(1.1)}60%{transform:translateY(0) scale(.95)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.flip{animation:flip .45s ease both}
+@keyframes flip{from{transform:perspective(600px) rotateX(70deg);opacity:0}}
+.pop{animation:popin .4s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes popin{from{transform:scale(.4);opacity:0}}
+.stage.show .bubble{animation:popin .45s .15s cubic-bezier(.3,1.5,.5,1) both;transform-origin:0 0}
+.halfL,.halfR{transform-box:fill-box;transform-origin:center}
+.cut .halfL{animation:outL .85s .05s ease-in forwards}.cut .halfR{animation:outR .85s .05s ease-in forwards}
+@keyframes outL{to{transform:translate(-70%,6%) rotate(-28deg);opacity:0}}
+@keyframes outR{to{transform:translate(70%,6%) rotate(28deg);opacity:0}}
+.knife{stroke-dasharray:470;stroke-dashoffset:470}
+.cut .knife,.cut #knife,.cut .guideLine{animation:fade .35s .2s forwards}
+@keyframes slice{to{stroke-dashoffset:0}}@keyframes fade{to{opacity:0}}
+.avo.ready .halfL,.avo.ready .halfR,.avo.ready .knife{display:none}
+.avo .spot{opacity:0;pointer-events:none;scale:.3;transition:opacity .35s,scale .45s cubic-bezier(.3,1.6,.5,1)}
+.avo .spot.on{opacity:1;pointer-events:auto;scale:1}
+.meter i{transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.sec{transition:fill .45s}
+#plate.wob{animation:wob .5s}
+@keyframes wob{30%{transform:rotate(-3deg)}65%{transform:rotate(2deg)}}
+#paP,#pfP{transform-box:fill-box;transform-origin:center}
+.medal{animation:drop .9s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes drop{from{transform:translateY(-90px) rotate(-200deg) scale(.3);opacity:0}}
+.sum div{animation:popin .4s cubic-bezier(.3,1.5,.5,1) both}.sum div:nth-child(2){animation-delay:.1s}.sum div:nth-child(3){animation-delay:.2s}.sum div:nth-child(4){animation-delay:.3s}
+
+/* v3: stage 2 cutting + questions, stage 4 drag */
+.bench{display:grid;gap:12px;justify-items:center;padding-top:40px}
+#avoSvg{overflow:visible}
+.avo:not(.ready) svg{touch-action:none;cursor:grab}
+.guideLine{opacity:.85;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-44}}
+.kn{animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateY(8px)}}
+.avo.ready .guideLine,.avo.ready #knife{display:none}
+.spot.got{background:#2f7d32}
+.fh{display:flex;gap:14px;align-items:center;margin-bottom:6px}.fh p{margin:0}
+.ni{width:28px;height:28px;flex:none;vertical-align:middle}.ni.big2{width:56px;height:56px;padding:8px;border-radius:16px;background:color-mix(in srgb,var(--flesh) 40%,var(--card))}
+.nlist{display:grid;gap:10px;margin-top:12px}.nlist span{display:flex;gap:10px;align-items:center}
+.qbox{margin-top:16px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--flesh) 22%,var(--card));border:1px solid var(--line)}
+.ql{font:500 14px "Mitr",sans-serif;color:var(--acc);margin:0 0 4px}
+.qbox .opts{margin:10px 0 0}
+.food{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 6px;text-align:start;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1.25}
+.food svg{width:40px;height:40px;flex:none;pointer-events:none}
+.food small{display:block;font-size:13px;color:var(--soft)}
+.food[aria-pressed=true] small{color:#d6e889}
+.food.lift{opacity:.35}
+.dragGhost{position:fixed;left:0;top:0;width:72px;height:72px;pointer-events:none;z-index:60;filter:drop-shadow(0 10px 10px #0005)}
+.dragGhost svg{width:100%;height:100%}
+.plate{border-radius:50%;transition:outline-color .2s}
+.plate.hot{outline:3px dashed var(--acc);outline-offset:4px}
+.pi{cursor:pointer}.pi:focus-visible{outline:none}.pi:focus-visible circle{stroke:var(--acc);stroke-width:3}
+.pin{transform-box:fill-box;transform-origin:center}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;margin:10px 0 4px;font:500 15px "Mitr",sans-serif}
+.legend span{display:inline-flex;gap:6px;align-items:center;color:var(--soft)}.legend span.full{color:var(--ink)}
+.legend i{width:12px;height:12px;border-radius:4px}
+.gauges{display:grid;gap:10px;margin-top:12px}
+.gl{display:flex;justify-content:space-between;gap:10px;font:500 16px "Mitr",sans-serif}.gl b{font-size:22px}
+.gbar{position:relative;height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.gbar .zone{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 30%,transparent)}
+.gbar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--skin);transition:width .5s cubic-bezier(.2,.8,.2,1),background .3s}
+:root[data-theme=dark] .gbar i{background:var(--flesh)}
+.gbar i.over{background:var(--bad)!important}
+.gauge p{margin:0;font-size:14px}
+.spot.seen:not(.got){background:#f5b731;color:#3a2a00;animation:none}
+.spot.nudge{animation:nudgeR .5s 3}
+@keyframes nudgeR{50%{scale:1.25;box-shadow:0 0 0 12px #ff6b3d55}}
+.key[hidden]{display:none}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:14px;color:var(--soft)}
+.key span{display:inline-flex;gap:6px;align-items:center}
+.key i{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font:600 12px "Mitr",sans-serif;font-style:normal;color:#fff;border:2px solid #fff;box-shadow:0 1px 3px #0003}
+.key .kk1{background:var(--acc)}.key .kk2{background:#f5b731;color:#3a2a00}.key .kk3{background:#2f7d32}
+.gate{align-items:flex-start}
+.need{flex:1 1 320px;font-size:16px}.need p{margin:6px 0 0}
+.pbar{display:flex;gap:6px;align-items:center}.pbar i{width:28px;height:10px;border-radius:5px;background:var(--line)}.pbar i.g{background:#2f7d32}.pbar i.p{background:#f5b731}.pbar b{margin-inline-start:6px}
+.mc{display:inline-block;margin:2px 6px 2px 0;padding:1px 10px;border-radius:999px;background:var(--line);font-size:14px}
+.btn.locked{background:var(--line);color:var(--soft)}
+.glow{animation:glow 1.2s}
+@keyframes glow{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 5px var(--acc)}}
+/* v4: stage 4 wizard */
+.center{text-align:center;margin:4px 0 0}
+.mission{margin-top:14px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--flesh) 22%,var(--card));border:1px solid var(--line)}
+.mh{display:flex;justify-content:space-between;align-items:center;gap:10px}.mh h3{margin:0}
+.mscore{font:600 16px "Mitr",sans-serif;padding:2px 12px;border-radius:999px;background:var(--skin);color:#f2f6c4}
+#mList{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.mi{display:flex;gap:10px;align-items:flex-start;width:100%;min-height:44px;padding:8px 10px;border-radius:12px;border:1px solid transparent;background:transparent;text-align:start;cursor:pointer}
+.mi:hover:not(.ok){border-color:var(--line);background:var(--card)}
+.mi.ok{cursor:default}
+.mi small{display:block;color:var(--soft);font-size:14px}
+.mk{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);font:600 14px "Mitr",sans-serif;color:var(--soft)}
+.mi.ok .mk{background:#2f7d32;border-color:#2f7d32;color:#fff}
+.gbar .lim{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--bad);z-index:1}
+.steps{display:flex;flex-wrap:wrap;gap:6px}
+.mini{display:flex;flex-wrap:wrap;gap:4px 12px;margin:12px 0 0;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--flesh) 22%,var(--card));font-size:14px}.mini b{font-family:"Mitr",sans-serif;font-weight:500}
+.tab{flex:0 1 auto;display:flex;gap:6px;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:var(--card);font:500 15px "Mitr",sans-serif;cursor:pointer}
+.tab .tn{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--line);font-size:13px}
+.tab.done .tn{background:#2f7d32;color:#fff}
+.tab.on{border-color:var(--skin);background:var(--skin);color:#f2f6c4}.tab.on .tn{background:#f2f6c4;color:var(--skin)}
+.ask{display:grid;gap:2px;margin:14px 0 10px}.ask b{font:500 21px "Mitr",sans-serif}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.fcard{display:flex;gap:10px;align-items:center;min-height:76px;padding:10px;border-radius:16px;border:2px solid var(--line);background:var(--card);text-align:start;cursor:pointer;line-height:1.25;user-select:none;-webkit-user-select:none}
+.fcard svg{width:52px;height:52px;flex:none;pointer-events:none}
+.fcard small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.fcard em{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;font-style:normal;font-size:12px;background:color-mix(in srgb,var(--bad) 15%,var(--card));color:var(--bad)}
+.fcard.on{border-color:var(--skin);background:color-mix(in srgb,var(--flesh) 45%,var(--card));box-shadow:inset 0 0 0 2px var(--skin)}
+.fcard.lift{opacity:.35}
+#stepMsg{min-height:1.6em;margin:10px 0 0}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn[disabled].ghost{opacity:.4;background:transparent}
+@media(max-width:600px){.fgrid{grid-template-columns:1fr 1fr}.fcard{flex-direction:column;text-align:center;min-height:120px}.plate{max-width:280px}.tab{padding:6px 10px;font-size:14px}}
+.spark{transform-box:fill-box;transform-origin:center;animation:twinkle 1.6s ease-in-out infinite}
+@keyframes twinkle{50%{scale:.35;opacity:.35}}
+#mood{transform-box:fill-box;transform-origin:center}
+#mess .pop,#warn .pop{transform-box:fill-box;transform-origin:center}
+.mood{text-align:center;margin:8px 0 0;padding:6px 12px;border-radius:12px;font-size:16px}
+.mood.great{background:color-mix(in srgb,var(--ok) 15%,var(--card));color:var(--ok)}
+.mood.messy{background:color-mix(in srgb,var(--bad) 12%,var(--card));color:var(--bad)}
+/* v5: desktop fits one screen */
+.k3{display:grid;gap:clamp(14px,2vw,24px);grid-template-columns:minmax(0,1fr);grid-template-areas:"plate" "pantry" "mission"}
+#plateCard{grid-area:plate}#pantry{grid-area:pantry}#missionCard{grid-area:mission}
+@media(min-width:760px){.k3{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:"plate pantry" "mission pantry";align-items:start}}
+@media(min-width:1100px){.k3{grid-template-columns:300px minmax(0,1fr) 300px;grid-template-areas:"plate pantry mission"}.k3 .plate{max-width:270px}.k3 .card{padding:18px}.k3 .fgrid{grid-template-columns:1fr 1fr}.k3 .fcard{min-height:68px}.mi{padding:6px 8px;min-height:40px}.k3 .ask b{font-size:19px}}
+@media(min-width:821px){.bench{position:sticky;top:12px;align-self:start}.avo{max-width:360px}}
+.catnav{display:flex;justify-content:space-between;gap:10px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.catnav .lnk:last-child{margin-inline-start:auto}
+.lnk{min-height:44px;padding:8px 6px;border:0;background:none;color:var(--skin);font:500 16px "Mitr",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+:root[data-theme=dark] .lnk{color:var(--flesh)}
+.gate .btn:not(.locked):not(.ghost){box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 30%,transparent)}
+/* v6: cover + finale */
+body:not(.oncover) #cover{display:none}
+body.oncover>header,body.oncover>main,body.oncover>footer{display:none}
+.cover{min-height:100svh;background:radial-gradient(circle at 78% 30%,#4d7a33 0,transparent 45%),radial-gradient(circle at 10% 90%,#3d6a26 0,transparent 40%),var(--skin);color:#f2f6c4;display:grid;align-items:center;padding:clamp(24px,5vw,64px) max(5vw,16px)}
+.cwrap{max-width:1180px;width:100%;margin:0 auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.kick{font:500 15px "Mitr",sans-serif;color:#d6e889;margin:0 0 8px}
+.cover h1{font-size:clamp(44px,8vw,84px);line-height:1.02;margin:0 0 16px}
+.lead{font-size:clamp(17px,2vw,20px);color:#e4eec0}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}.facts span{padding:4px 12px;border-radius:999px;border:1.5px solid #6f9a4a;font-size:15px}
+.namebox{display:block;font:500 16px "Mitr",sans-serif;margin-bottom:6px}.namebox small{font:400 14px "Sarabun",sans-serif;color:#c9d9a4;margin-inline-start:6px}
+#pname{width:min(100%,360px);min-height:48px;padding:10px 16px;border-radius:14px;border:2px solid #6f9a4a;background:#24461a;color:#f2f6c4;font:inherit;font-size:17px}
+#pname::placeholder{color:#a9bf88}
+.cbtns{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.btn.big{min-height:60px;padding:12px 40px;font-size:21px;box-shadow:0 6px 0 #c4471f}
+.btn.big:active{transform:translateY(4px);box-shadow:0 2px 0 #c4471f}
+#goStart{animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{scale:1.05}}
+.how{margin-top:18px;max-width:520px}.how summary{cursor:pointer;font:500 16px "Mitr",sans-serif;min-height:44px;display:flex;align-items:center}
+.how ul{margin:4px 0 0;padding-inline-start:20px;color:#e4eec0;font-size:16px}
+.cart{display:grid;justify-items:center;gap:16px}
+.bigmas{width:clamp(180px,26vw,300px);height:auto;overflow:visible;cursor:pointer;animation:float 3.4s ease-in-out infinite}
+.bigmas.hop{animation:hop .6s cubic-bezier(.3,1.6,.5,1)}
+.map{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;width:100%;max-width:440px;position:relative}
+.map::before{content:"";position:absolute;left:10%;right:10%;top:17px;border-top:3px dashed #6f9a4a}
+.map li{position:relative;display:grid;justify-items:center;gap:6px;text-align:center;font-size:13px;color:#d6e889}
+.map b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#f2f6c4;color:var(--skin);font:600 16px "Mitr",sans-serif;box-shadow:0 0 0 4px var(--skin)}
+.map li:first-child b{background:var(--acc);color:#fff}
+@media(max-width:760px){.cwrap{grid-template-columns:minmax(0,1fr)}.cart{order:-1}.bigmas{width:150px}.cover{align-items:start}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.cert{max-width:720px;margin:0 auto;padding:10px;border-radius:28px;background:repeating-linear-gradient(45deg,var(--skin) 0 14px,#3d6e25 14px 28px)}
+.certIn{position:relative;background:var(--card);border-radius:20px;padding:clamp(22px,4vw,40px);text-align:center;display:grid;justify-items:center;gap:4px;overflow:hidden}
+.certIn p{margin:0;max-width:none}
+.certIn .yay{font:600 clamp(36px,6vw,52px)/1.1 "Mitr",sans-serif;color:var(--acc)}
+.certIn .who{font:500 clamp(28px,5vw,40px)/1.2 "Mitr",sans-serif;border-bottom:2px dashed var(--line);padding:0 24px 6px;margin:2px 0 8px}
+.certIn .tier{font:500 19px "Mitr",sans-serif;margin-top:4px}
+.cm{position:absolute;width:70px;overflow:visible}.cm.l{left:18px;top:18px;transform:rotate(-10deg)}
+.certIn .kick{color:var(--skin);font-size:16px}:root[data-theme=dark] .certIn .kick{color:var(--flesh)}
+#s6>.center{margin-inline:auto;max-width:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;margin:16px 0 8px}
+.stats div{display:grid;gap:2px;padding:10px 6px;border-radius:14px;background:color-mix(in srgb,var(--flesh) 25%,var(--card))}
+.stats b{font:600 24px "Mitr",sans-serif}.stats span{font-size:13px;color:var(--soft)}
+.certIn blockquote{margin:10px 0 6px;padding:12px 16px;border-radius:14px;border-left:4px solid var(--skin);background:color-mix(in srgb,var(--flesh) 15%,var(--card));text-align:start;font-size:16px;max-width:560px}
+.endbtns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:22px 0 8px}
+#toEnd{margin-top:10px}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.cm{display:none}}
+/* v7: pit twist + lively spots */
+#pitHint{display:none}.avo.pit #pitHint{display:block}
+.avo.pit svg{cursor:grab;touch-action:none}
+.spinRing{transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinArrow{transform-box:view-box;transform-origin:200px 345px;animation:spin 6s linear infinite}
+#pitG{transform-box:fill-box;transform-origin:center}
+.avo.pitout #pitG{animation:pitFly .85s cubic-bezier(.4,-.4,.7,1) forwards}
+@keyframes pitFly{to{transform:translate(140px,-320px) rotate(420deg) scale(.45);opacity:0}}
+.avo.ready #pitG{display:none}
+.avo .spot{width:58px;height:58px;display:grid;place-items:center;padding:0;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#ffb08c,#ff6b3d 55%,#d9471f);box-shadow:0 8px 16px #0005,inset 0 -5px 0 #0002;animation:bob 2.4s ease-in-out infinite}
+.avo .spot:nth-of-type(2n){animation-delay:-.8s}.avo .spot:nth-of-type(3n){animation-delay:-1.6s}
+@keyframes bob{50%{translate:0 -6px}}
+.avo .spot .bang{font:600 26px/1 "Mitr",sans-serif;color:#fff;text-shadow:0 2px 0 #0003}
+.avo .spot:not(.seen)::before,.avo .spot:not(.seen)::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid #ffb08c;animation:ripple 2s ease-out infinite;pointer-events:none}
+.avo .spot:not(.seen)::after{animation-delay:1s}
+@keyframes ripple{from{transform:scale(1);opacity:.9}to{transform:scale(1.9);opacity:0}}
+.avo .spot:hover{scale:1.12}
+.avo .spot svg{width:32px;height:32px}
+.avo .spot.seen{background:radial-gradient(circle at 35% 30%,#fffbe6,#ffe9a6 60%,#f5c542);border-color:#fff;animation:none}
+.avo .spot.got{background:radial-gradient(circle at 35% 30%,#f3fbe9,#cfeab8 60%,#8fc66b)}
+.avo .spot .sb{position:absolute;top:-8px;right:-8px;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#f5b731;color:#3a2a00;font:600 13px "Mitr",sans-serif;font-style:normal;box-shadow:0 2px 4px #0003}
+.avo .spot .sb.ok{background:#2f7d32;color:#fff}
+.avo .spot.cur{outline:4px solid var(--acc);outline-offset:4px}
+.sg{stroke:#fff;stroke-width:4;stroke-dasharray:8 8;stroke-linecap:round;animation:dash 1s linear infinite;filter:drop-shadow(0 0 3px #0006)}
+.avo.slice svg{cursor:none;touch-action:none}
+.drop{transform-box:fill-box;transform-origin:center;animation:juice .7s ease-out forwards}
+@keyframes juice{0%{transform:translateY(0);opacity:1}100%{transform:translateY(26px) scale(.3);opacity:0}}
+.avo .spot.seen{width:auto;min-width:58px;height:40px;padding:0 14px;border-radius:999px}
+.avo .spot .lbl{font:500 15px/1 "Mitr",sans-serif;color:#3a2a00;white-space:nowrap}
+.avo .spot.got .lbl{color:#1f4d12}
+@media(max-width:600px){.avo .spot .lbl{font-size:13px}.avo .spot.seen{padding:0 10px;height:36px}}
+.sg{stroke-width:5}
+#avoToast{position:absolute;left:50%;top:6%;translate:-50% 0;z-index:5;padding:6px 14px;border-radius:999px;background:#1d3313e6;color:#f2f6c4;font:500 15px "Mitr",sans-serif;white-space:nowrap;pointer-events:none;opacity:0}
+#avoToast.tst{animation:tst 1.8s ease forwards}
+@keyframes tst{0%{opacity:0;transform:translateY(8px)}12%,75%{opacity:1;transform:none}100%{opacity:0}}
+.mcap{font-size:15px;margin:-4px 0 8px;color:var(--ink)}
+.credit{font-size:15px;margin-top:4px}.credit a{font-weight:600}
+.ccredit{margin:18px 0 0;font-size:14px;color:#c9d9a4}
+.cover,header.band{position:relative;overflow:hidden}
+.cover>.cwrap,header.band>.wrap{position:relative;z-index:1}
+.deco{position:absolute;inset:0;pointer-events:none;z-index:0}
+.dp{position:absolute;height:auto;opacity:var(--op);transform:translate(-50%,-50%) rotate(var(--r));animation:drift 9s ease-in-out infinite;filter:drop-shadow(0 6px 8px #0003)}
+@keyframes drift{50%{translate:0 -14px;rotate:6deg}}
+.hill{position:absolute;left:0;right:0;bottom:0;width:100%;height:clamp(50px,9vw,110px);opacity:.9}
+header.band .hill{height:40px;opacity:.6}
+@media(max-width:760px){.dp{scale:.7}}
+.autofill{position:relative;overflow:hidden}
+.autofill::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffffb0;transform-origin:left;animation:afill var(--ad,3s) linear forwards}
+.btn.ghost.autofill::after,.btn.locked.autofill::after{background:var(--acc)}
+@keyframes afill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+#nextSpot{margin-top:10px}
+#stepBody.busy{pointer-events:none}#stepBody.busy .fcard:not(.on){opacity:.55}
+@media(prefers-reduced-motion:reduce){.avo.cut .halfL,.avo.cut .halfR,.avo.cut .knife,.avo.cut #knife,.avo.cut .guideLine{display:none}}
+.srcnote{font-size:13px;color:var(--soft);margin:2px 0 0}
+.refs{border:1px solid var(--line);border-radius:16px;background:var(--card);margin-bottom:14px}
+.refs summary{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;min-height:52px;padding:10px 18px;cursor:pointer;font:500 19px "Mitr",sans-serif;list-style:none}
+.refs summary::-webkit-details-marker{display:none}
+.refs summary::after{content:"";margin-inline-start:auto;width:10px;height:10px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(45deg);transition:transform .2s}
+.refs[open] summary::after{transform:rotate(-135deg)}
+.refs summary small{font:400 14px "Sarabun",sans-serif;color:var(--soft)}
+.refs ol{margin:0;padding:0 18px 14px 38px}
+.srcnote a{color:inherit}
+/* v12: fit one screen on PC */
+body:not(.oncover) header.band{padding-top:12px;padding-bottom:0}
+body:not(.oncover) header .top{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+body:not(.oncover) header .top>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+body:not(.oncover) header h1{font-size:clamp(22px,3vw,28px);margin:0}
+body:not(.oncover) header .top p{display:none}
+body:not(.oncover) header .snd{min-height:38px;padding:4px 12px;font-size:14px}
+body:not(.oncover) header .mascot{width:52px}
+body:not(.oncover) header .track{margin-top:8px;padding-bottom:10px}
+body:not(.oncover) header .step{min-height:42px;padding:4px 10px}
+body:not(.oncover) header .step b{width:26px;height:26px}
+body:not(.oncover) header .hill{display:none}
+body:not(.oncover) header .dp{scale:.6}
+main.band{padding-top:18px}
+@media(min-width:900px){
+ .stage h2{font-size:26px;margin-bottom:10px}
+ .guide{margin-bottom:10px;align-items:center}.guide svg{width:50px;height:60px}.bubble{padding:8px 14px}
+ .gate{position:sticky;bottom:0;z-index:6;margin-top:12px;padding:10px 0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--line)}
+ .need p{margin:2px 0 0}
+ .fact .big{font-size:36px}.fact p{margin-bottom:6px}.fact .ni.big2{width:46px;height:46px}
+ #spotQ{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#spotQ .opt{font-size:15px;padding:10px 12px;min-height:44px}
+ .qbox{margin-top:10px;padding:12px 14px}
+ .avo{max-width:min(360px,calc((100vh - 230px)*.78))}
+ .bench{top:8px}
+ .result{grid-template-columns:auto minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+ .sumw .sum{grid-template-columns:1fr 1fr;margin-top:8px}.sumw h3{margin:0}
+ .certIn{padding:22px 30px}.certIn .yay{font-size:40px}.certIn .who{font-size:30px}.medal{width:92px;height:92px}.stats{margin:10px 0 4px}.endbtns{margin:14px 0 4px}
+}
+@media(max-width:899px){.sumw{grid-column:1/-1}}
+.qnav{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.qd{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--card);font:500 14px "Mitr",sans-serif;cursor:pointer;padding:0}
+.qd.a{background:color-mix(in srgb,var(--flesh) 50%,var(--card));border-color:var(--skin)}
+.qd.c{outline:3px solid var(--acc);outline-offset:2px}
+.qd.r{background:var(--ok);border-color:var(--ok);color:#fff}.qd.w{background:var(--bad);border-color:var(--bad);color:#fff}
+#quiz .q{border-top:0;padding-top:0}
+/* v13: tighter desktop fit */
+@media(min-width:900px){
+ .stage>h2,#s1 .card>h2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .bench{padding-top:30px}
+ .avo{max-width:min(360px,max(240px,calc((100vh - 330px)*.8)))}
+ .card.fact{padding:16px 20px}.fact .chips{display:none}.fact .fh{margin-bottom:2px}.fact .big{font-size:30px;margin:2px 0}
+ .fact p{font-size:15px;margin-bottom:4px}.mcap{font-size:14px;margin:-2px 0 4px}
+ #spotFb .note{font-size:15px;padding:8px 12px;margin:8px 0 0}#nextSpot{margin-top:6px;min-height:40px;padding:6px 18px}
+ .qbox p{margin-bottom:2px}
+ .tab{padding:4px 10px;font-size:14px;min-height:38px}.tab .tn{width:20px;height:20px}
+ .mini{margin-top:8px;padding:6px 10px}.ask{margin:8px 0 6px}.ask b{font-size:18px}
+ .k3 .fcard{min-height:60px;padding:8px}.k3 .fcard svg{width:42px;height:42px}
+ .mission{padding:10px 12px}#mList{gap:2px;margin-top:6px}.mi{padding:3px 6px;min-height:34px}.mi b{font-size:15px}.mi small{font-size:13px}
+ .gauges{gap:6px;margin-top:8px}.gl b{font-size:19px}.gbar{margin:4px 0 2px}
+ .mood{margin-top:4px;padding:4px 10px;font-size:15px}
+ .result{grid-template-columns:auto minmax(0,1fr);gap:16px;margin-bottom:6px}.result .medal{width:80px;height:80px}.result .score{font-size:40px}.result h3{margin:0 0 2px}#toEnd{margin-top:6px}
+ #quiz .opt{min-height:44px;padding:10px 14px}
+}
+@media(min-width:1100px){.k3 .plate{max-width:240px}}
+/* v14 */
+@media(min-width:900px){
+ .k3 .legend{display:none}.k3 #plateCard .center{font-size:13px;margin:2px 0 0}
+ #spotQ .opt{min-height:40px;padding:8px 10px}.fact .meter{margin:4px 0 6px}.fact .ni.big2{width:40px;height:40px;padding:6px}
+ .result>div{display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px}.result>div p{display:none}.result>div #toEnd{margin:0 0 0 auto}
+ #quiz .opts{gap:6px;margin:8px 0}#quiz .opt{min-height:40px;padding:8px 14px}#quiz h3{margin-bottom:4px}
+ .certIn{padding:16px 28px;gap:2px}.certIn .yay{font-size:34px}.certIn .who{font-size:26px;margin:0 0 4px}.certIn .medal{width:72px;height:72px}
+ .certIn blockquote{font-size:15px;padding:8px 14px;margin:6px 0 4px}.stats div{padding:6px}.stats b{font-size:20px}
+ #s6>.center{margin-top:0}
+}
+@media(min-width:900px){#s5.reviewing .guide{display:none}#quiz .catnav{margin-top:2px;padding-top:4px;border-top:0}#quiz .note{margin:8px 0 0;padding:8px 12px}.k3 .mini{display:none}#s5 .card>.row{margin-top:6px}}
+@media(min-width:900px){.guide svg{width:42px;height:50px}.bubble{font-size:15px;padding:6px 12px}.guide{margin-bottom:8px}.mi.ok small{display:none}.mi.ok{min-height:30px}}
+.resAct{display:flex;flex-wrap:wrap;gap:10px;align-items:center;grid-column:1/-1}
+.resAct .btn{display:inline-flex;align-items:center;gap:10px}
+.resAct svg{width:24px;height:24px;flex:none}
+.resAct .btn.big{min-height:56px;padding:10px 28px;font-size:19px;animation:breathe 2.4s ease-in-out infinite}
+.resAct .btn.ghost{min-height:48px;padding:8px 18px;font-size:16px}
+.resAct .btn.ghost.arm{border-color:var(--bad);color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+@media(min-width:900px){.result{grid-template-columns:auto auto minmax(0,1fr)}.resAct{grid-column:auto;justify-content:flex-end}.result>div p{display:block;margin:0;font-size:14px}}
+@media(max-width:600px){.resAct .btn{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+footer{border-top:1px solid var(--line)}
+footer ol{padding-inline-start:20px;margin:6px 0 12px}footer li{margin-bottom:6px;font-size:15px}
+footer a{color:inherit;overflow-wrap:anywhere}
+@media(max-width:820px){.lab,.kitchen{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr) auto}.tf{grid-template-columns:1fr}.result{grid-template-columns:minmax(0,1fr)}.medal{width:96px;height:96px}.step{flex-basis:118px;font-size:14px}}
+</style>
+</head>
+<body class="oncover">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <radialGradient id="fl" cx="50%" cy="62%" r="60%"><stop offset="0" stop-color="#f6f9d2"/><stop offset=".55" stop-color="#e3ee9c"/><stop offset="1" stop-color="#a9c94f"/></radialGradient>
+  <radialGradient id="pt" cx="38%" cy="35%" r="70%"><stop offset="0" stop-color="#c78553"/><stop offset=".6" stop-color="#8a5330"/><stop offset="1" stop-color="#5a321b"/></radialGradient>
+  <clipPath id="cl"><rect x="0" y="0" width="200" height="500"/></clipPath><clipPath id="cr"><rect x="200" y="0" width="200" height="500"/></clipPath>
+  <radialGradient id="sk" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#5f9235"/><stop offset=".5" stop-color="#2d561a"/><stop offset="1" stop-color="#15300b"/></radialGradient>
+  <radialGradient id="rind" cx="50%" cy="60%" r="60%"><stop offset=".7" stop-color="#8fb43c"/><stop offset="1" stop-color="#4c7d27"/></radialGradient>
+  <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecca92"/><stop offset="1" stop-color="#cf9f5f"/></linearGradient>
+  <pattern id="bump" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="1.7" fill="#fff" opacity=".14"/><circle cx="11" cy="10" r="1.4" fill="#000" opacity=".2"/></pattern>
+  <symbol id="ni0" viewBox="0 0 24 24"><path d="M12 3C9 8 6 11 6 14.5a6 6 0 0 0 12 0C18 11 15 8 12 3z" fill="#d6e889" stroke="#2f5a1c" stroke-width="1.6"/><path d="M9.5 15a2.5 2.5 0 0 0 2.5 2.5" stroke="#2f5a1c" stroke-width="1.4" fill="none"/></symbol>
+  <symbol id="ni1" viewBox="0 0 24 24"><path d="M12 22V7" stroke="#2f5a1c" stroke-width="1.8"/><path d="M12 8c-3-1-4-3-4-5 3 0 4 2 4 5zm0 0c3-1 4-3 4-5-3 0-4 2-4 5zm0 6c-3-1-4-3-4-5 3 0 4 2 4 5zm0 0c3-1 4-3 4-5-3 0-4 2-4 5z" fill="#c9a25a"/></symbol>
+  <symbol id="ni2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ff6b3d"/><text x="12" y="16.8" text-anchor="middle" font-family="Mitr,sans-serif" font-size="13" fill="#fff">K</text></symbol>
+  <symbol id="ni3" viewBox="0 0 24 24"><path d="M4 20C4 10 11 4 21 4c0 10-6 16-17 16z" fill="#5f9e3a"/><path d="M4 20L15 9" stroke="#e8f2c0" stroke-width="1.6"/></symbol>
+  <symbol id="ni4" viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#ff6b3d"/><path d="M12 13c1 2 3 3 3 5a3 3 0 0 1-6 0c0-2 2-3 3-5z" fill="#f5d76e"/></symbol>
+  <symbol id="f-salad" viewBox="0 0 40 40"><path d="M5 21h30a15 12 0 0 1-30 0z" fill="#fff" stroke="#c9c9c9"/><circle cx="14" cy="18" r="6" fill="#5f9e3a"/><circle cx="21" cy="15" r="6" fill="#7cbf4a"/><circle cx="28" cy="18" r="5.5" fill="#3f7a26"/><circle cx="18" cy="20" r="2.6" fill="#e74c3c"/><circle cx="26" cy="21" r="2" fill="#f5d76e"/></symbol>
+  <symbol id="f-broc" viewBox="0 0 40 40"><path d="M17 22h6l1 13h-8z" fill="#8bbf5a"/><circle cx="13" cy="19" r="7" fill="#3f7a26"/><circle cx="27" cy="19" r="7" fill="#3f7a26"/><circle cx="20" cy="12" r="8" fill="#4f8f30"/><circle cx="17" cy="10" r="2" fill="#6fae47"/></symbol>
+  <symbol id="f-mg" viewBox="0 0 40 40"><ellipse cx="20" cy="27" rx="17" ry="7" fill="#fff" stroke="#c9c9c9"/><path d="M7 25q6-11 12-2t13-5M9 27q8-9 14 0t9-7" stroke="#3f8f2a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="16" cy="23" r="1.8" fill="#e74c3c"/><circle cx="26" cy="24" r="1.4" fill="#f0e2b0"/></symbol>
+  <symbol id="f-cuc" viewBox="0 0 40 40"><circle cx="14" cy="20" r="9.5" fill="#4f8f30"/><circle cx="14" cy="20" r="7" fill="#d9efb0"/><g fill="#a9cf7c"><circle cx="12" cy="19" r="1"/><circle cx="16" cy="21" r="1"/></g><circle cx="26" cy="22" r="9.5" fill="#d9352b"/><circle cx="26" cy="22" r="6" fill="#f28b7d"/><path d="M26 16v12M20 22h12" stroke="#d9352b" stroke-width="1.2"/></symbol>
+  <symbol id="f-rice" viewBox="0 0 40 40"><ellipse cx="20" cy="30" rx="16" ry="5.5" fill="#fff" stroke="#c9c9c9"/><path d="M7 29a13 13 0 0 1 26 0z" fill="#b98a5a"/><g fill="#ecd6b0"><ellipse cx="14" cy="24" rx="1.6" ry=".9"/><ellipse cx="21" cy="20" rx="1.6" ry=".9"/><ellipse cx="26" cy="25" rx="1.6" ry=".9"/><ellipse cx="18" cy="26" rx="1.6" ry=".9"/></g></symbol>
+  <symbol id="f-bread" viewBox="0 0 40 40"><path d="M7 16a13 9 0 0 1 26 0v17H7z" fill="#b4733a"/><path d="M10 17a10 6.5 0 0 1 20 0v13H10z" fill="#e9c58e"/><g fill="#b4733a"><circle cx="15" cy="20" r=".9"/><circle cx="22" cy="23" r=".9"/><circle cx="18" cy="27" r=".9"/></g></symbol>
+  <symbol id="f-sticky" viewBox="0 0 40 40"><ellipse cx="20" cy="30" rx="16" ry="5.5" fill="#fff" stroke="#c9c9c9"/><path d="M6 29a8 8 0 0 1 15 0z" fill="#f7f4ea" stroke="#ddd"/><path d="M18 28c2-10 13-11 15-4-1 4-8 6-15 4z" fill="#f5b731"/><path d="M8 25q6 3 12 0" stroke="#fff" stroke-width="2" fill="none"/></symbol>
+  <symbol id="f-chick" viewBox="0 0 40 40"><path d="M7 15h26l-3 17H10z" fill="#d08a4a"/><path d="M12 19h16M12 24h15M13 29h13" stroke="#7d4219" stroke-width="2"/></symbol>
+  <symbol id="f-egg" viewBox="0 0 40 40"><ellipse cx="13" cy="21" rx="8.5" ry="10.5" fill="#fff" stroke="#ccc"/><circle cx="13" cy="22" r="4.6" fill="#f5b731"/><ellipse cx="27" cy="21" rx="8.5" ry="10.5" fill="#fff" stroke="#ccc"/><circle cx="27" cy="22" r="4.6" fill="#f5b731"/></symbol>
+  <symbol id="f-tofu" viewBox="0 0 40 40"><rect x="5" y="17" width="14" height="14" rx="2" fill="#f6efd8" stroke="#cdbb8c"/><rect x="21" y="12" width="14" height="14" rx="2" fill="#f6efd8" stroke="#cdbb8c"/><rect x="13" y="23" width="14" height="13" rx="2" fill="#efe4c4" stroke="#cdbb8c"/></symbol>
+  <symbol id="f-fish" viewBox="0 0 40 40"><path d="M5 20q11-13 23 0q-12 13-23 0z" fill="#b8c7cf" stroke="#71838d"/><path d="M28 20l8-7v14z" fill="#9fb1bb" stroke="#71838d"/><circle cx="11" cy="18" r="1.7" fill="#333"/><path d="M15 13q4 4 2 14" stroke="#7cbf4a" stroke-width="2" fill="none"/><path d="M21 14q3 5 1 12" stroke="#e8b84a" stroke-width="1.6" fill="none"/></symbol>
+  <symbol id="f-pork" viewBox="0 0 40 40"><rect x="6" y="11" width="28" height="20" rx="3" fill="#b8692e"/><rect x="6" y="15" width="28" height="4" fill="#f3e1c0"/><rect x="6" y="23" width="28" height="3" fill="#f3e1c0"/><path d="M6 11h28v3H6z" fill="#8a4a1e"/></symbol>
+  <symbol id="f-orange" viewBox="0 0 40 40"><circle cx="20" cy="22" r="12" fill="#f08c0f"/><circle cx="20" cy="22" r="9.5" fill="#f7c062"/><path d="M20 12.5v19M10.5 22h19M13.3 15.3l13.4 13.4M26.7 15.3L13.3 28.7" stroke="#f08c0f" stroke-width="1.2"/><path d="M20 10q3-5 8-3" stroke="#3f7a26" stroke-width="2.2" fill="none"/></symbol>
+  <symbol id="f-guava" viewBox="0 0 40 40"><circle cx="20" cy="21" r="12.5" fill="#8bc34a"/><circle cx="20" cy="21" r="8.5" fill="#f8a5a5"/><g fill="#f4e3b5"><circle cx="17" cy="19" r="1.3"/><circle cx="23" cy="20" r="1.3"/><circle cx="20" cy="24" r="1.3"/><circle cx="18" cy="23" r="1"/></g></symbol>
+  <symbol id="f-melon" viewBox="0 0 40 40"><path d="M4 13h32a16 16 0 0 1-32 0z" fill="#3f8f2a"/><path d="M7 13h26a13 13 0 0 1-26 0z" fill="#e74c3c"/><g fill="#222"><ellipse cx="14" cy="18" rx="1" ry="1.6"/><ellipse cx="20" cy="22" rx="1" ry="1.6"/><ellipse cx="26" cy="18" rx="1" ry="1.6"/></g></symbol>
+  <symbol id="f-butter" viewBox="0 0 40 40"><path d="M6 21l9-7h19l-9 7z" fill="#fff3b0"/><path d="M6 21h19v10H6z" fill="#f7dc6f"/><path d="M25 21l9-7v10l-9 7z" fill="#e2bf3e"/></symbol>
+  <radialGradient id="fl3" cx="50%" cy="64%" r="62%"><stop offset="0" stop-color="#fbfde2"/><stop offset=".35" stop-color="#eef4b0"/><stop offset=".7" stop-color="#cfe27a"/><stop offset=".9" stop-color="#a6c64a"/><stop offset="1" stop-color="#7ea233"/></radialGradient>
+  <radialGradient id="cav" cx="62%" cy="68%" r="72%"><stop offset="0" stop-color="#f4eec4"/><stop offset=".6" stop-color="#e4da9c"/><stop offset="1" stop-color="#ab9f58"/></radialGradient>
+  <radialGradient id="pt3" cx="36%" cy="30%" r="75%"><stop offset="0" stop-color="#e3a46e"/><stop offset=".35" stop-color="#b06a36"/><stop offset=".75" stop-color="#6e3a18"/><stop offset="1" stop-color="#40210b"/></radialGradient>
+  <filter id="bl3" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>
+  <filter id="bl6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="bl10" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+  <clipPath id="fclip"><use href="#pear" transform="translate(200 270) scale(.885) translate(-200 -270)"/></clipPath>
+  <symbol id="dLeaf" viewBox="-4 -40 96 80"><path d="M0 0C22-34 66-34 88 0C66 34 22 34 0 0Z" fill="#7fbf45"/><path d="M4 0H84" stroke="#cfe89a" stroke-width="3"/><path d="M30 0l14-12M50 0l14-12M30 0l14 12M50 0l14 12" stroke="#cfe89a" stroke-width="2"/></symbol>
+  <symbol id="dHalf" viewBox="0 0 400 500"><use href="#pear" fill="#24461a"/><use href="#pear" fill="#e3ee9c" transform="translate(200 270) scale(.84) translate(-200 -270)"/><circle cx="200" cy="345" r="68" fill="#9a5b2e"/><ellipse cx="180" cy="320" rx="20" ry="12" fill="#fff" opacity=".3"/></symbol>
+  <symbol id="dSlice" viewBox="0 0 120 60"><path d="M6 6Q60 70 114 6Q60 40 6 6Z" fill="#e3ee9c"/><path d="M6 6Q60 70 114 6" stroke="#2f5a1c" stroke-width="7" fill="none" stroke-linecap="round"/></symbol>
+  <symbol id="dSeed" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#9a5b2e"/><ellipse cx="36" cy="34" rx="14" ry="9" fill="#fff" opacity=".3"/></symbol>
+  <path id="pear" d="M200 30C150 30 122 88 113 150C102 228 50 278 50 352C50 432 120 472 200 472C280 472 350 432 350 352C350 278 298 228 287 150C278 88 250 30 200 30Z"/>
+  <radialGradient id="mSkin" cx="34%" cy="28%" r="85%"><stop offset="0" stop-color="#86c54a"/><stop offset=".45" stop-color="#55962e"/><stop offset="1" stop-color="#26531a"/></radialGradient>
+  <radialGradient id="mFlesh" cx="44%" cy="40%" r="66%"><stop offset="0" stop-color="#fefee9"/><stop offset=".45" stop-color="#f0f7bd"/><stop offset=".82" stop-color="#cde47f"/><stop offset="1" stop-color="#a3cb57"/></radialGradient>
+  <radialGradient id="mPit" cx="34%" cy="28%" r="72%"><stop offset="0" stop-color="#e8ab74"/><stop offset=".38" stop-color="#ad6532"/><stop offset=".82" stop-color="#5e3216"/><stop offset="1" stop-color="#3a1d0a"/></radialGradient>
+  <linearGradient id="mLimb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aae3c"/><stop offset="1" stop-color="#2f6a1f"/></linearGradient>
+  <symbol id="mas" viewBox="0 0 400 500" overflow="visible">
+   <ellipse cx="200" cy="478" rx="120" ry="14" fill="#000" opacity=".18" filter="url(#bl6)"/>
+   <path d="M96 344q-40 0-50-36" stroke="url(#mLimb)" stroke-width="30" stroke-linecap="round" fill="none"/>
+   <ellipse cx="156" cy="466" rx="34" ry="17" fill="url(#mLimb)"/><ellipse cx="244" cy="466" rx="34" ry="17" fill="url(#mLimb)"/>
+   <ellipse cx="150" cy="459" rx="16" ry="5" fill="#fff" opacity=".25"/><ellipse cx="238" cy="459" rx="16" ry="5" fill="#fff" opacity=".25"/>
+   <path d="M200 66C150 66 128 112 120 162C110 218 58 256 58 334C58 422 124 468 200 468C276 468 342 422 342 334C342 256 290 218 280 162C272 112 250 66 200 66Z" fill="url(#mSkin)"/>
+   <path d="M150 104C128 140 120 190 106 230" stroke="#fff" stroke-opacity=".35" stroke-width="10" stroke-linecap="round" fill="none" filter="url(#bl3)"/>
+   <path d="M200 66C150 66 128 112 120 162C110 218 58 256 58 334C58 422 124 468 200 468C276 468 342 422 342 334C342 256 290 218 280 162C272 112 250 66 200 66Z" fill="url(#mFlesh)" transform="translate(200 290) scale(.84) translate(-200 -290)"/>
+   <path d="M200 66C150 66 128 112 120 162C110 218 58 256 58 334C58 422 124 468 200 468C276 468 342 422 342 334C342 256 290 218 280 162C272 112 250 66 200 66Z" fill="none" stroke="#7fa83a" stroke-opacity=".5" stroke-width="16" filter="url(#bl6)" transform="translate(200 290) scale(.84) translate(-200 -290)"/>
+   <ellipse cx="166" cy="190" rx="26" ry="40" fill="#fff" opacity=".5" filter="url(#bl10)" transform="rotate(-18 166 190)"/>
+   <ellipse cx="210" cy="378" rx="66" ry="60" fill="#5d7f1c" opacity=".35" filter="url(#bl6)"/>
+   <circle cx="200" cy="364" r="64" fill="url(#mPit)"/>
+   <ellipse cx="178" cy="336" rx="22" ry="13" fill="#fff" opacity=".55" filter="url(#bl3)"/>
+   <path d="M200 70c0-14 2-24 6-30" stroke="#6b3f22" stroke-width="10" stroke-linecap="round" fill="none"/>
+   <g class="eyes"><ellipse cx="164" cy="234" rx="14" ry="17" fill="#1e2b12"/><ellipse cx="236" cy="234" rx="14" ry="17" fill="#1e2b12"/><circle cx="169" cy="226" r="5.5" fill="#fff"/><circle cx="241" cy="226" r="5.5" fill="#fff"/><circle cx="159" cy="241" r="2.5" fill="#fff" opacity=".8"/><circle cx="231" cy="241" r="2.5" fill="#fff" opacity=".8"/></g>
+   <path d="M184 262q16 20 32 0z" fill="#7a2e1c"/><path d="M192 272q8 6 16 0q-8-6-16 0z" fill="#ff8f7a"/>
+   <ellipse cx="134" cy="262" rx="18" ry="11" fill="#ff8f6b" opacity=".55" filter="url(#bl3)"/><ellipse cx="266" cy="262" rx="18" ry="11" fill="#ff8f6b" opacity=".55" filter="url(#bl3)"/>
+   <g class="arm"><path d="M310 330q40-12 50-56" stroke="url(#mLimb)" stroke-width="30" stroke-linecap="round" fill="none"/><circle cx="356" cy="272" r="6" fill="#fff" opacity=".3"/></g>
+  </symbol>
+ </defs>
+</svg>
+
+<section id="cover" class="cover" aria-labelledby="ct">
+ <div class="cwrap">
+  <div class="ctext">
+   <p class="kick">สื่อการเรียนรู้โภชนาการแบบอินเทอร์แอ็กทีฟ</p>
+   <h1 id="ct">ทำไมต้อง<br>​อะ⁠โว⁠คา⁠โด?</h1>
+   <p class="lead">ร่วมเป็นนักสำรวจสุขภาพกับน้อง​อะ⁠โว ไขความลับผลไม้สีเขียว แล้วพิสูจน์ว่า “ไขมันดี” ต้องกินแค่ไหนถึงจะพอดี</p>
+   <div class="facts"><span>5 ภารกิจ</span><span>ประมาณ 10 นาที</span><span>เล่นได้ทั้งมือถือและคอมพิวเตอร์</span></div>
+   <label class="namebox" for="pname">ชื่อนักสำรวจ (ไม่บังคับ) <small>ใช้แสดงบนประกาศนียบัตรตอนจบ</small></label>
+   <input id="pname" maxlength="30" placeholder="นักสำรวจสุขภาพ" autocomplete="off">
+   <div class="cbtns"><button class="btn big" id="goStart">เริ่มภารกิจ</button><button class="snd sndBtn" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wv" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>เสียง: เปิด</span></button></div>
+   <details class="how"><summary>วิธีเล่น</summary><ul>
+    <li>ด่าน 1 คำถามอุ่นเครื่อง 3 ข้อ ลองเดาได้เลย ไม่มีผิดไม่มีถูก</li>
+    <li>แตะหรือคลิกเพื่อเลือกคำตอบ น้อง​อะ⁠โวจะบอกทันทีว่าถูกหรือผิด พร้อมเหตุผล</li>
+    <li>ด่าน 2 ลงมือผ่า​อะ⁠โว⁠คา⁠โด หมุนเมล็ดออก แล้วหั่นเป็นแว่นเพื่อค้นหาสารอาหาร 5 จุด ตอบคำถามให้ถูกเพื่อเก็บแต่ละจุด</li>
+    <li>ด่าน 3 แยกความเชื่อเรื่องอาหาร 6 ข้อ ว่าจริงหรือไม่จริง</li>
+    <li>ด่าน 4 แตะอาหารเพื่อใส่ลงจาน จัดให้ผ่านภารกิจ 5 ข้อ</li>
+    <li>ด่าน 5 แบบทดสอบ 9 ข้อ รับเหรียญตามคะแนน</li>
+    <li>ทำครบทุกด่านเพื่อรับประกาศนียบัตรนักสำรวจ แนะนำให้เปิดเสียงด้วย</li></ul></details>
+   <p class="ccredit">ผู้สร้าง: นายสินธร โตเลี้ยง · sinthorn83@gmail.com</p>
+  </div>
+  <div class="cart">
+   <svg class="bigmas" viewBox="0 0 400 500" role="img" aria-label="น้อง​อะ⁠โว ตัวละคร​อะ⁠โว⁠คา⁠โดถือแว่นขยาย"><use href="#mas"/></svg>
+   <ol class="map" aria-label="แผนที่ภารกิจ"><li><b>1</b><span>เปิดภารกิจ</span></li><li><b>2</b><span>ผ่า​อะ⁠โว⁠คา⁠โด</span></li><li><b>3</b><span>จริงหรือไม่?</span></li><li><b>4</b><span>จัดจาน</span></li><li><b>5</b><span>ทดสอบ</span></li></ol>
+  </div>
+ </div>
+</section>
+<header class="band">
+ <div class="wrap">
+  <div class="top">
+   <div>
+    <h1>ทำไมต้อง​อะ⁠โว⁠คา⁠โด?</h1>
+    <p>Why Avocado? เปิดโลกสารอาหาร ไขความลับผลไม้สีเขียว ร่วมเป็นนักสำรวจสุขภาพไปกับน้อง​อะ⁠โว ผ่านภารกิจทั้ง 5 ด่าน</p>
+    <button class="snd sndBtn" id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="wv" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg><span>เสียง: เปิด</span></button>
+   </div>
+   <svg class="mascot" viewBox="0 0 400 500" role="img" aria-label="น้อง​อะ⁠โว ตัวละคร​อะ⁠โว⁠คา⁠โดใส่หมวกนักสำรวจ"><use href="#mas"/></svg>
+  </div>
+  <nav class="track" id="track" aria-label="ภารกิจ"></nav>
+ </div>
+</header>
+
+<main class="band"><div class="wrap">
+
+<section class="stage" id="s1" aria-labelledby="h1s">
+ <div class="card">
+  <div class="guide"><svg viewBox="0 0 400 500" aria-hidden="true"><use href="#mas"/></svg>
+   <div class="bubble"><p><b>สวัสดีนักสำรวจ!</b> เราได้ยินกันบ่อยว่า​อะ⁠โว⁠คา⁠โดเป็นอาหารสุขภาพ ทั้งที่มันมีไขมันเยอะ ภารกิจของเราคือหาคำตอบว่าทำไม</p></div></div>
+  <h2 id="h1s">ด่านที่ 1 เปิดภารกิจนักสำรวจ</h2>
+  <div class="row" style="margin:0 0 4px"><span class="muted" id="gNo"></span><span class="dots" id="gDots"></span></div>
+  <p class="myth" id="gQ"></p>
+  <p class="muted">ลองเลือกตามที่คิดได้เลย ไม่มีผิดไม่มีถูก บางข้อจะได้คำตอบในด่านถัดไป</p>
+  <div class="opts" id="guess"></div>
+  <div id="guessFb"></div>
+  <div class="row"><span class="muted">ใช้เวลาประมาณ 10 นาที</span><button class="btn" id="start" disabled>เริ่มภารกิจ</button></div>
+ </div>
+</section>
+
+<section class="stage" id="s2" aria-labelledby="h2s">
+ <div class="guide"><svg viewBox="0 0 400 500" aria-hidden="true"><use href="#mas"/></svg>
+  <div class="bubble"><p id="s2tip"><b>ถึงคิวคุณผ่าแล้ว!</b> ลากนิ้วหรือเมาส์ไล่ตามเส้นประจากบนลงล่างให้สุด เพื่อผ่า​อะ⁠โว⁠คา⁠โดออกเป็นสองซีก</p></div></div>
+ <h2 id="h2s">ด่านที่ 2 ผ่า​อะ⁠โว⁠คา⁠โดค้นหาสารอาหาร</h2>
+ <div class="lab">
+  <div class="bench">
+   <div class="avo" id="avo">
+    <svg id="avoSvg" viewBox="0 0 400 500" role="img" aria-label="​อะ⁠โว⁠คา⁠โดบนเขียงไม้ ผ่าครึ่งแล้วจะเห็นเปลือก เนื้อสีเขียวอมเหลือง และเมล็ดสีน้ำตาล">
+     <rect x="14" y="58" width="372" height="436" rx="44" fill="url(#wood)"/>
+     <g stroke="#7a4a1f" stroke-opacity=".18" stroke-width="2" fill="none"><path d="M30 120q170-24 340 0"/><path d="M30 210q170 18 340-6"/><path d="M30 300q170-20 340 4"/><path d="M30 400q170 16 340-8"/></g>
+     <circle cx="350" cy="90" r="10" fill="#7a4a1f" opacity=".25"/>
+     <ellipse cx="200" cy="474" rx="146" ry="14" fill="#000" opacity=".22"/>
+     <use href="#pear" fill="#142a0a"/>
+     <use href="#pear" fill="url(#rind)" transform="translate(200 270) scale(.955) translate(-200 -270)"/>
+     <path d="M118 160C106 232 60 280 60 352" stroke="#b5d36a" stroke-opacity=".45" stroke-width="4" fill="none" stroke-linecap="round"/>
+     <use href="#pear" fill="url(#fl3)" transform="translate(200 270) scale(.885) translate(-200 -270)"/>
+     <g clip-path="url(#fclip)"><use href="#pear" fill="none" stroke="#5f8a1e" stroke-opacity=".6" stroke-width="26" filter="url(#bl10)" transform="translate(200 270) scale(.885) translate(-200 -270)"/></g>
+     <g stroke="#fff" stroke-opacity=".22" stroke-width="2.5" fill="none" stroke-linecap="round"><path d="M200 96q-34 70-70 150"/><path d="M200 96q34 70 70 150"/><path d="M200 104v130"/><path d="M200 100q-14 80-40 140"/><path d="M200 100q14 80 40 140"/></g>
+     <ellipse cx="158" cy="180" rx="34" ry="64" fill="#fff" opacity=".45" filter="url(#bl10)" transform="rotate(-14 158 180)"/>
+     <circle cx="200" cy="349" r="90" fill="#d8cf8a"/>
+     <circle cx="202" cy="350" r="82" fill="url(#cav)"/>
+     <path d="M130 330a72 72 0 0 1 80-60" stroke="#8d8240" stroke-opacity=".45" stroke-width="8" fill="none" filter="url(#bl3)"/>
+     <g id="pitG">
+      <ellipse cx="214" cy="368" rx="72" ry="66" fill="#2b4a0c" opacity=".4" filter="url(#bl6)"/>
+      <g id="pitR"><circle cx="200" cy="345" r="74" fill="url(#pt3)"/>
+       <path d="M146 326q54-36 108 0" stroke="#d99a62" stroke-opacity=".45" stroke-width="5" fill="none" stroke-linecap="round"/>
+       <path d="M158 386q42 22 84 0" stroke="#2a1405" stroke-opacity=".35" stroke-width="4" fill="none" stroke-linecap="round"/>
+       <path d="M200 275q-16 34 0 66" stroke="#2a1405" stroke-opacity=".3" stroke-width="3" fill="none"/>
+       <circle cx="236" cy="320" r="5" fill="#2a1405" opacity=".3"/></g>
+      <ellipse cx="172" cy="310" rx="26" ry="15" fill="#fff" opacity=".5" filter="url(#bl3)"/>
+      <circle cx="226" cy="378" r="40" fill="none" stroke="#f2c08a" stroke-opacity=".18" stroke-width="10" filter="url(#bl3)"/>
+     </g>
+     <g id="pitHint"><circle cx="200" cy="345" r="98" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="14 12" opacity=".9" class="spinRing"/>
+      <circle id="pitProg" cx="200" cy="345" r="98" fill="none" stroke="#ff6b3d" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 200 345)"/>
+      <path class="spinArrow" d="M188 238l22 9-19 14" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></g>
+     <g class="halfL"><use href="#pear" fill="url(#sk)" clip-path="url(#cl)"/><use href="#pear" fill="url(#bump)" clip-path="url(#cl)"/><ellipse cx="140" cy="230" rx="20" ry="80" fill="#fff" opacity=".13"/></g>
+     <g class="halfR"><use href="#pear" fill="url(#sk)" clip-path="url(#cr)"/><use href="#pear" fill="url(#bump)" clip-path="url(#cr)"/></g>
+     <path d="M200 24v14" stroke="#5a321b" stroke-width="9" stroke-linecap="round"/>
+     <g id="slices"></g><g id="sguides"></g><polyline id="trail" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" opacity=".85" points=""/>
+     <line class="guideLine" x1="200" y1="40" x2="200" y2="470" stroke="#fff" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round"/>
+     <line class="knife" id="cutLine" x1="200" y1="40" x2="200" y2="40" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+     <g id="knife2" style="display:none" pointer-events="none"><g transform="rotate(-90)"><rect x="-8" y="-92" width="16" height="44" rx="5" fill="#6b3f22"/><circle cy="-80" r="2.5" fill="#d9b27c"/><circle cy="-62" r="2.5" fill="#d9b27c"/><path d="M-11 -50h22l-5 44-6 10-6-10z" fill="#eef3f4" stroke="#8d9ea4" stroke-width="2"/></g></g>
+     <g id="knife" transform="translate(200 40)"><g class="kn"><rect x="-8" y="-92" width="16" height="44" rx="5" fill="#6b3f22"/><circle cy="-80" r="2.5" fill="#d9b27c"/><circle cy="-62" r="2.5" fill="#d9b27c"/><path d="M-11 -50h22l-5 44-6 10-6-10z" fill="#eef3f4" stroke="#8d9ea4" stroke-width="2"/><path d="M-4 -46v36" stroke="#fff" stroke-width="2"/></g></g>
+    </svg>
+   </div>
+   <button class="btn ghost" id="cutBtn">ผ่าด้วยปุ่มแทน</button>
+   <div class="key" id="spotKey" hidden><span><i class="kk1">!</i>ยังไม่เปิด</span><span><i class="kk2">?</i>เปิดแล้ว ตอบคำถามให้ถูกเพื่อเก็บ</span><span><i class="kk3"><svg viewBox="0 0 12 12" width="10" height="10"><path d="M2 6.5l2.5 2.5L10 3.5" stroke="#fff" stroke-width="2" fill="none"/></svg></i>เก็บแล้ว</span></div>
+  </div>
+  <div class="card fact" id="fact" aria-live="polite"></div>
+ </div>
+ <div class="row gate"><div class="need" id="need" aria-live="polite"></div><button class="btn locked" id="to3" aria-disabled="true">ไปด่านที่ 3</button></div>
+</section>
+
+<section class="stage" id="s3" aria-labelledby="h3s">
+ <div class="guide"><svg viewBox="0 0 400 500" aria-hidden="true"><use href="#mas"/></svg>
+  <div class="bubble"><p>ในโลกออนไลน์มีความเชื่อเรื่องอาหารเยอะมาก มาลองแยกดูว่าข้อไหนจริง ข้อไหนไม่จริง</p></div></div>
+ <h2 id="h3s">ด่านที่ 3 จริงหรือไม่? ไขความเชื่อเกี่ยวกับ​อะ⁠โว⁠คา⁠โด</h2>
+ <div class="card">
+  <div class="row" style="margin:0 0 6px"><span class="muted" id="mythNo"></span><span class="dots" id="dots"></span></div>
+  <p class="myth" id="mythText"></p>
+  <div class="tf"><button class="opt" id="tfT">จริง</button><button class="opt" id="tfF">ไม่จริง</button></div>
+  <div id="mythFb" aria-live="polite"></div>
+  <div class="row"><span class="muted" id="mythScore"></span><button class="btn" id="mythNext" disabled>ข้อต่อไป</button></div>
+ </div>
+</section>
+
+<section class="stage" id="s4" aria-labelledby="h4s">
+ <div class="guide"><svg viewBox="0 0 400 500" aria-hidden="true"><use href="#mas"/></svg>
+  <div class="bubble"><p id="s4tip">ถึงเวลาลงครัว! จัดจานให้ผ่าน <b>ภารกิจ 5 ข้อ</b> ตามสูตร 2:1:1 ของกรมอนามัย เลือกอาหาร<b>ทีละหมวด</b>ตามขั้นตอน แค่แตะอาหารก็ใส่ลงจานได้เลย</p></div></div>
+ <h2 id="h4s">ด่านที่ 4 ภารกิจจัดจานสุขภาพ</h2>
+ <div class="kitchen k3">
+  <div class="card" id="plateCard">
+   <div class="plate" id="plateBox"><svg viewBox="0 0 340 340" id="plate" role="img" aria-label="จานอาหารแบ่งเป็นผักครึ่งจาน ข้าวแป้งหนึ่งในสี่ และโปรตีนหนึ่งในสี่"></svg></div>
+   <div class="legend" id="legend"></div>
+   <p class="mood" id="plateMood" aria-live="polite"></p>
+   <p class="muted center">แตะอาหารบนจานเพื่อเอาออก</p>
+   <div class="gauges">
+    <div class="gauge"><div class="gl"><span>พลังงานรวม</span><span><b id="kcal">0</b> / 700 kcal</span></div><div class="gbar"><span class="lim" style="left:77.8%"></span><i id="kbar"></i></div></div>
+    <div class="gauge"><div class="gl"><span>ไขมันรวม</span><span><b id="fatv">0</b> / 22 กรัม</span></div><div class="gbar"><span class="lim" style="left:55%"></span><i id="fbar"></i></div><p class="muted" id="fatNote"></p></div>
+   </div>
+  </div>
+  <div class="card" id="pantry">
+   <div class="steps" id="stepTabs"></div>
+   <div class="mini" id="miniStat" aria-live="polite"></div>
+   <div id="stepBody" aria-live="polite"></div>
+   <div class="catnav"><button class="lnk" id="prevStep"></button><button class="lnk" id="nextStep"></button></div>
+  </div>
+  <div class="card" id="missionCard">
+   <div class="mission" style="margin-top:0"><div class="mh"><h3>ภารกิจจานนี้</h3><span class="mscore" id="mScore">0/5</span></div><ol id="mList"></ol></div>
+   <ul class="checks" id="checks" aria-live="polite"></ul>
+   <p class="srcnote">ค่าพลังงานและไขมันเป็นค่าโดยประมาณ คำนวณจากรายการอาหารแลกเปลี่ยน ข้อมูล USDA และสถาบันโภชนาการ ม.มหิดล <a href="#refs" id="toRefs">ดูแหล่งอ้างอิง</a></p>
+  </div>
+ </div>
+ <div class="row gate"><div class="need" id="need4" aria-live="polite"></div><div class="btns"><button class="btn ghost" id="clearPlate">ล้างจาน</button><button class="btn locked" id="to5" aria-disabled="true">ไปด่านที่ 5 →</button></div></div>
+</section>
+
+<section class="stage" id="s5" aria-labelledby="h5s">
+ <div class="guide"><svg viewBox="0 0 400 500" aria-hidden="true"><use href="#mas"/></svg>
+  <div class="bubble"><p>ด่านสุดท้ายแล้ว! ตอบให้ครบ 9 ข้อแล้วกดส่งคำตอบ เพื่อรับเหรียญนักสำรวจ</p></div></div>
+ <h2 id="h5s">ด่านที่ 5 ทดสอบความรู้และรับรางวัล</h2>
+ <div class="card">
+  <div id="result" aria-live="polite"></div>
+  <div id="quiz"></div>
+  <div class="row"><span class="muted" id="answered"></span><button class="btn" id="submit" disabled>ส่งคำตอบและตรวจคะแนน</button></div>
+ </div>
+</section>
+
+<section class="stage" id="s6" aria-labelledby="h6s">
+ <h2 id="h6s" class="vh">ยินดีด้วย ผ่านครบทุกภารกิจ</h2>
+ <div class="cert" id="cert"></div>
+ <div class="endbtns"><button class="btn ghost" id="seeAns">ดูเฉลยแบบทดสอบ</button><button class="btn big" id="replay">เล่นอีกครั้ง</button></div>
+ <p class="muted center">อยากเก็บประกาศนียบัตรไว้? บันทึกภาพหน้าจอได้เลย</p>
+</section>
+
+</div></main>
+
+<footer class="band"><div class="wrap">
+ <details class="refs" id="refs"><summary><span>แหล่งอ้างอิงด้านสุขภาพ</span><small>8 รายการ · กดเพื่อดู</small></summary>
+ <ol>
+  <li>สำนักโภชนาการ กรมอนามัย กระทรวงสาธารณสุข ข้อมูล​อะ⁠โว⁠คา⁠โดและการจัดจานอาหารสุขภาพสูตร 2:1:1 <a href="https://nutrition2.anamai.moph.go.th/">nutrition2.anamai.moph.go.th</a></li>
+  <li>Harvard T.H. Chan School of Public Health, The Nutrition Source: Avocados <a href="https://nutritionsource.hsph.harvard.edu/avocados/">nutritionsource.hsph.harvard.edu/avocados</a></li>
+  <li>National Heart, Lung, and Blood Institute (NIH): Avocados can support a heart-healthy diet <a href="https://www.nhlbi.nih.gov/">nhlbi.nih.gov</a></li>
+  <li>World Health Organization (2012). Guideline: Potassium intake for adults and children <a href="https://www.who.int/publications-detail-redirect/9789241504829">who.int</a></li>
+  <li>ศูนย์เบาหวานศิริราช คณะแพทยศาสตร์ศิริราชพยาบาล มหาวิทยาลัยมหิดล (2558). รายการอาหารแลกเปลี่ยน ใช้คำนวณพลังงานของข้าว ผัก ผลไม้ น้ำมัน และปลา ในด่าน 4 <a href="https://www.si.mahidol.ac.th/th/division/HpH/admin/download_files/177_49_194Qe4S.pdf">si.mahidol.ac.th</a></li>
+  <li>สำนักโภชนาการ กรมอนามัย. สัดส่วนพลังงานจากไขมันที่แนะนำ ร้อยละ 25–30 ของพลังงานทั้งหมด ใช้กำหนดเกณฑ์ไขมันต่อมื้อในด่าน 4 <a href="https://nutrition2.anamai.moph.go.th/web-upload/6x22caac0452648c8dd1f534819ba2f16c/filecenter/mother%20and%20child/26.pdf">nutrition2.anamai.moph.go.th</a></li>
+  <li>สถาบันโภชนาการ มหาวิทยาลัยมหิดล. ข้อมูลองค์ประกอบอาหาร: หมูกรอบ (หมูสามชั้นทอดกรอบ) เผยแพร่ผ่านตารางไขมันในอาหาร <a href="https://hdmall.co.th/health-tools/fat-table.html">hdmall.co.th</a></li>
+  <li>U.S. Department of Agriculture, FoodData Central: Avocados, raw, all commercial varieties (ค่าสารอาหารต่อ 100 กรัมของอะโวคาโด อกไก่ ไข่ และเต้าหู้) <a href="https://fdc.nal.usda.gov/">fdc.nal.usda.gov</a></li>
+ </ol>
+ </details>
+ <p class="muted">สื่อนี้จัดทำเพื่อการเรียนรู้ด้านโภชนาการ ไม่ใช่คำแนะนำทางการแพทย์ ผู้มีโรคประจำตัว เช่น โรคไตที่ต้องจำกัดโพแทสเซียม ควรปรึกษาแพทย์หรือนักกำหนดอาหาร ค่าสารอาหารเป็นค่าโดยประมาณและแตกต่างกันตามสายพันธุ์และขนาดผล</p>
+ <p class="credit">ผู้สร้าง: นายสินธร โตเลี้ยง · ติดต่อ <a href="mailto:sinthorn83@gmail.com">sinthorn83@gmail.com</a></p>
+</div></footer>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+{
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion:reduce)');
+/* sound: synthesized with Web Audio, no files */
+let ac=null,soundOn=true;
+try{soundOn=localStorage.getItem('avoSound')!=='off'}catch(e){}
+function A(){if(!soundOn)return null;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
+function tone(f,t0,d,type,v,f2){const a=A();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+t0;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v||.15,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}
+function noise(t0,d,v,freq){const a=A();if(!a)return;const len=Math.floor(a.sampleRate*d),b=a.createBuffer(1,len,a.sampleRate),ch=b.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=freq;f.Q.value=.9;const g=a.createGain(),t=a.currentTime+t0;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(f).connect(g).connect(a.destination);s.start(t)}
+const sfx={
+ tap:()=>tone(660,0,.08,'triangle',.12),
+ pop:()=>tone(380,0,.14,'sine',.22,900),
+ unpop:()=>tone(700,0,.12,'sine',.15,300),
+ right:()=>[523,659,784].forEach((f,i)=>tone(f,i*.09,.25,'triangle',.16)),
+ wrong:()=>{tone(230,0,.18,'sawtooth',.06,170);tone(180,.17,.28,'sawtooth',.06,120)},
+ whoosh:()=>noise(0,.35,.18,900),
+ chop:()=>{noise(0,.14,.35,2600);tone(150,0,.18,'sine',.28,60);noise(.25,.4,.12,600)},
+ tick:()=>tone(1300,0,.035,'square',.035),
+ splat:()=>{noise(0,.22,.3,380);tone(140,0,.25,'sine',.22,55)},
+ unlock:()=>[392,523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.28,'triangle',.13)),
+ fanfare:big=>{(big?[523,659,784,1047,784,1047]:[392,523,659]).forEach((f,i)=>{tone(f,i*.14,.32,'square',.05);tone(f/2,i*.14,.32,'triangle',.08)})}};
+function setSnd(){document.querySelectorAll('.sndBtn').forEach(b=>{b.setAttribute('aria-pressed',soundOn);b.querySelector('span').textContent='เสียง: '+(soundOn?'เปิด':'ปิด')})}
+document.querySelectorAll('.sndBtn').forEach(b=>b.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('avoSound',soundOn?'on':'off')}catch(e){}setSnd();sfx.tap()});setSnd();
+/* motion helpers */
+const fx=$('#fx'),cx=fx.getContext('2d');let parts=[],raf=0;
+function confetti(n,el){if(RM.matches)return;const dpr=window.devicePixelRatio||1;fx.width=innerWidth*dpr;fx.height=innerHeight*dpr;cx.setTransform(dpr,0,0,dpr,0,0);
+ const r=el?el.getBoundingClientRect():null,x0=r?r.left+r.width/2:innerWidth/2,y0=r?r.top+r.height/2:innerHeight/3,cols=['#2f5a1c','#d6e889','#ff6b3d','#8a5330','#f5d76e'];
+ for(let i=0;i<n;i++)parts.push({x:x0,y:y0,vx:(Math.random()-.5)*14,vy:-Math.random()*13-4,s:Math.random()*7+5,c:cols[i%5],a:Math.random()*6,va:(Math.random()-.5)*.35,life:0});
+ if(!raf)raf=requestAnimationFrame(step)}
+function step(){cx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.life<170&&p.y<innerHeight+30);
+ for(const p of parts){p.vy+=.35;p.vx*=.985;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;p.life++;cx.save();cx.globalAlpha=Math.min(1,(170-p.life)/40);cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()}
+ raf=parts.length?requestAnimationFrame(step):0}
+function replay(el,cls){if(!el)return;el.classList.remove(cls);void el.getBoundingClientRect();el.classList.add(cls);el.addEventListener('animationend',()=>el.classList.remove(cls),{once:true})}
+let autoT=0;
+function autoGo(btn,ms,fn){clearTimeout(autoT);if(!btn)return;btn.classList.remove('autofill');void btn.offsetWidth;btn.style.setProperty('--ad',ms+'ms');btn.classList.add('autofill');autoT=setTimeout(()=>{btn.classList.remove('autofill');fn()},ms)}
+function autoStop(){clearTimeout(autoT);document.querySelectorAll('.autofill').forEach(b=>b.classList.remove('autofill'))}
+const react=k=>{replay(document.querySelector('.stage.show .guide svg'),'hop');if(k)replay(k,'shake')};
+function countUp(el,to,dec,pre,suf){if(RM.matches){el.textContent=pre+to.toFixed(dec)+suf;return}const t0=performance.now(),D=800;const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-(1-k)**3;el.textContent=pre+(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const names=['เปิดภารกิจ','ผ่า​อะ⁠โว⁠คา⁠โด','จริงหรือไม่?','จัดจานสุขภาพ','ทดสอบความรู้'];
+let unlocked=1,cur=1;const done=new Set();
+function renderTrack(){
+ $('#track').innerHTML=names.map((n,i)=>{const k=i+1;return `<button class="step${k===cur?' on':''}${done.has(k)?' done':''}" data-k="${k}" ${k>unlocked?'disabled':''} aria-current="${k===cur?'step':'false'}"><b>${k}</b><span>${n}</span></button>`}).join('');
+}
+function go(k,init){autoStop();cur=k;if(k>unlocked)unlocked=k;
+ if(!init)sfx.whoosh();
+ document.querySelectorAll('.stage').forEach(s=>s.classList.toggle('show',s.id==='s'+k));renderTrack();if(!init)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+$('#track').addEventListener('click',e=>{const b=e.target.closest('.step');if(b&&!b.disabled)go(+b.dataset.k)});
+$('header .mascot').addEventListener('click',()=>{replay($('header .mascot'),'hop');sfx.pop()});
+
+/* stage 1 */
+const warm=[
+ {q:'​อะ⁠โว⁠คา⁠โดมีไขมัน แล้วทำไมจึงถูกมองว่าเป็นอาหารที่มีประโยชน์?',o:[
+ ['เพราะไขมันใน​อะ⁠โว⁠คา⁠โดเป็นไขมันชนิดที่ร่างกายใช้ประโยชน์ได้ดี','เดาได้ใกล้มาก! ชนิดของไขมันสำคัญกว่าปริมาณอย่างเดียว เราจะไปผ่าดูกันในด่านที่ 2'],
+ ['เพราะ​อะ⁠โว⁠คา⁠โดไม่มีพลังงานเลย','อืม... จริง ๆ แล้ว​อะ⁠โว⁠คา⁠โดมีพลังงานค่อนข้างสูง เดี๋ยวไปดูตัวเลขจริงกันในด่านที่ 2'],
+ ['เพราะ​อะ⁠โว⁠คา⁠โดรักษาโรคได้','ระวังข้อความแบบนี้! ไม่มีอาหารชนิดเดียวที่รักษาโรคได้ เราจะไขความเชื่อนี้ในด่านที่ 3']]},
+ {q:'คุณคิดว่า​อะ⁠โว⁠คา⁠โดครึ่งผล ให้พลังงานใกล้เคียงกับอะไร?',o:[
+  ['แตงกวา 1 ลูก','น้อยไปหน่อย! แตงกวาให้พลังงานแค่ราว 15 กิโลแคลอรี แต่​อะ⁠โว⁠คา⁠โดครึ่งผลให้ราว 120 กิโลแคลอรี ไปดูตัวเลขจริงกันในด่านที่ 2'],
+  ['ข้าวสวยราว 1 ทัพพีครึ่ง','ใกล้เคียงมาก! ​อะ⁠โว⁠คา⁠โดครึ่งผลให้พลังงานราว 120 กิโลแคลอรี ใกล้กับข้าวสวยราว 1 ทัพพีครึ่ง เราจะลองจัดปริมาณที่พอดีในด่านที่ 4'],
+  ['ข้าวมันไก่ 1 จาน','มากไปหน่อย! ข้าวมันไก่ 1 จานให้พลังงานหลายร้อยกิโลแคลอรี ส่วน​อะ⁠โว⁠คา⁠โดครึ่งผลให้ราว 120 กิโลแคลอรี ซึ่งก็ไม่น้อยเลยนะ']]},
+ {q:'ปกติคุณกิน​อะ⁠โว⁠คา⁠โดบ่อยแค่ไหน?',o:[
+  ['ไม่เคยกินเลย','ไม่เป็นไร! ภารกิจนี้จะพาไปรู้จัก​อะ⁠โว⁠คา⁠โดตั้งแต่ข้างใน จนรู้ว่าควรกินแค่ไหนถึงพอดี'],
+  ['นาน ๆ ครั้ง','เยี่ยม! มาดูกันว่าใน​อะ⁠โว⁠คา⁠โดที่เคยกิน มีสารอาหารอะไรซ่อนอยู่บ้าง'],
+  ['กินเป็นประจำ','แฟนตัวจริง! ภารกิจนี้จะช่วยเช็กว่าปริมาณที่กินอยู่เหมาะสมหรือยัง']]}];
+let gi=0;const gAns=[];
+function renderWarm(){const W=warm[gi];
+ $('#gNo').textContent=`คำถามอุ่นเครื่อง ข้อ ${gi+1} จาก ${warm.length}`;
+ $('#gDots').innerHTML=warm.map((_,k)=>`<i class="${gAns[k]!==undefined?'r':''}${k===gi?' c':''}"></i>`).join('');
+ $('#gQ').textContent=W.q;replay($('#gQ'),'flip');
+ $('#guess').innerHTML=W.o.map((g,i)=>`<button class="opt${gAns[gi]===i?' pick':''}" data-i="${i}">${g[0]}</button>`).join('');
+ $('#guessFb').innerHTML=gAns[gi]!==undefined?`<div class="note">${W.o[gAns[gi]][1]}</div>`:'';
+ const st=$('#start');st.disabled=gAns[gi]===undefined;st.textContent=gi<warm.length-1?'ข้อต่อไป':'เริ่มภารกิจ'}
+$('#guess').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.i;gAns[gi]=i;
+ $('#guess').querySelectorAll('.opt').forEach(o=>o.classList.toggle('pick',o===b));
+ $('#guessFb').innerHTML=`<div class="note pop">${warm[gi].o[i][1]}</div>`;$('#start').disabled=false;
+ $('#gDots').innerHTML=warm.map((_,k)=>`<i class="${gAns[k]!==undefined?'r':''}${k===gi?' c':''}"></i>`).join('');sfx.tap();react();
+ if(gi<warm.length-1)autoGo($('#start'),2800,()=>{gi++;sfx.tap();renderWarm()})});
+$('#start').onclick=()=>{autoStop();if(gi<warm.length-1){gi++;sfx.tap();renderWarm();return}done.add(1);go(2)};
+renderWarm();
+
+/* stage 2 */
+const spots=[
+ {x:50,y:24,t:'ไขมันไม่อิ่มตัวเชิงเดี่ยว',v:'≈ 9.8 ก.',of:'จากไขมันทั้งหมดราว 14.7 ก. ต่อเนื้อ 100 ก.',pct:67,ml:'คิดเป็นราว 2 ใน 3 ของไขมันทั้งหมดใน​อะ⁠โว⁠คา⁠โด',pl:'',d:'ไขมันส่วนใหญ่ใน​อะ⁠โว⁠คา⁠โดเป็นไขมันไม่อิ่มตัวเชิงเดี่ยว (MUFA) ชนิดเดียวกับที่พบมากในน้ำมันมะกอก เมื่อใช้แทนไขมันอิ่มตัว เช่น เนย กะทิ หรือมันสัตว์ ในรูปแบบการกินที่สมดุล ถือเป็นการเลือกไขมันที่ดีกว่า',
+  q:['ไขมันไม่อิ่มตัวเชิงเดี่ยวแบบเดียวกับใน​อะ⁠โว⁠คา⁠โด พบมากในอาหารใด?',['เนย','น้ำมันมะกอก','กะทิ'],1,'น้ำมันมะกอกมีไขมันไม่อิ่มตัวเชิงเดี่ยวเป็นส่วนใหญ่เหมือน​อะ⁠โว⁠คา⁠โด ส่วนเนยและกะทิเป็นไขมันอิ่มตัวสูง']},
+ {x:40,y:38,t:'ใยอาหาร',v:'≈ 6.7 ก.',of:'ต่อเนื้อ 100 ก.',pct:27,ml:'คิดเป็นราว 1 ใน 4 ของใยอาหารที่ผู้ใหญ่ควรได้ต่อวัน (25 ก.)',pl:'',d:'ใยอาหารช่วยสนับสนุนการทำงานของระบบทางเดินอาหารและการขับถ่าย และช่วยให้อิ่มนานขึ้น',
+  q:['ถ้าอยากได้ใยอาหารครบตามที่ร่างกายต้องการในแต่ละวัน ควรทำอย่างไร?',['กิน​อะ⁠โว⁠คา⁠โดวันละ 4 ผล','กินผัก ผลไม้ และธัญพืชให้หลากหลาย','งดกินข้าวทุกมื้อ'],1,'​อะ⁠โว⁠คา⁠โดให้ใยอาหารได้ส่วนหนึ่ง แต่ถ้ากินถึง 4 ผลจะได้พลังงานเกือบ 1,000 กิโลแคลอรี ใยอาหารที่เหลือจึงควรมาจากผัก ผลไม้ และธัญพืชไม่ขัดสีหลาย ๆ ชนิด']},
+ {x:60,y:52,t:'โพแทสเซียม',v:'≈ 485 มก.',of:'ต่อเนื้อ 100 ก.',pct:14,ml:'คิดเป็นราว 14% ของปริมาณขั้นต่ำที่ผู้ใหญ่ควรได้ต่อวัน (อย่างน้อย 3,510 มก. ตามคำแนะนำขององค์การอนามัยโลก)',pl:'เทียบกับกล้วยหอมที่มีราว 360 มก. ต่อ 100 ก.',d:'โพแทสเซียมเป็นแร่ธาตุที่มีส่วนช่วยในการทำงานตามปกติของกล้ามเนื้อ ระบบประสาท และการรักษาสมดุลของเหลวในร่างกาย',
+  q:['เมื่อเทียบน้ำหนักเท่ากัน ​อะ⁠โว⁠คา⁠โดมีโพแทสเซียมเทียบกับกล้วยหอมอย่างไร?',['น้อยกว่า','เท่ากันพอดี','มากกว่า'],2,'​อะ⁠โว⁠คา⁠โดมีราว 485 มก. ส่วนกล้วยหอมราว 360 มก. ต่อ 100 กรัม ผู้ที่ต้องจำกัดโพแทสเซียม เช่น ผู้ป่วยโรคไตบางระยะ จึงควรปรึกษาแพทย์ก่อน']},
+ {x:25,y:66,t:'โฟเลตและวิตามิน',v:'≈ 81 มคก.',of:'โฟเลตต่อเนื้อ 100 ก. มีวิตามินเคและวิตามินอีด้วย',pct:20,ml:'คิดเป็นราว 1 ใน 5 ของโฟเลตที่ผู้ใหญ่ควรได้ต่อวัน (400 มคก.)',pl:'',d:'โฟเลตจำเป็นต่อการสร้างเซลล์ใหม่ ส่วนวิตามินเคและวิตามินอีเป็นสารอาหารที่ร่างกายต้องการเพื่อการทำงานตามปกติ',
+  q:['โฟเลตมีบทบาทสำคัญต่อเรื่องใด?',['ทำให้ตื่นตัวเหมือนคาเฟอีน','การสร้างเซลล์ใหม่','เพิ่มรสหวานให้อาหาร'],1,'ร่างกายใช้โฟเลตในการสร้างเซลล์ใหม่และสารพันธุกรรม พบได้ในผักใบเขียว ถั่ว และ​อะ⁠โว⁠คา⁠โด']},
+ {x:75,y:80,t:'พลังงาน',v:'≈ 160 กิโลแคลอรี',of:'ต่อเนื้อ 100 ก. หรือประมาณ 80 กิโลแคลอรีต่อ 1/3 ผลขนาดกลาง',pct:8,ml:'คิดเป็นราว 8% ของพลังงานที่ผู้ใหญ่ควรได้ต่อวัน (2,000 กิโลแคลอรี)',pl:'​อะ⁠โว⁠คา⁠โด 1 ผลขนาดกลางให้พลังงานราว 240 กิโลแคลอรี ใกล้เคียงข้าวสวยราว 3 ทัพพี',d:'นี่คือจุดที่ต้องระวัง ไขมันให้พลังงานสูง ถึงจะเป็นไขมันชนิดดีก็ควรกินในปริมาณที่เหมาะสม ไม่ใช่ยิ่งกินมากยิ่งดี',
+  q:['ทำไมจึงแนะนำให้กิน​อะ⁠โว⁠คา⁠โดทีละราว 1/4 ถึง 1/3 ผล?',['เพราะพลังงานค่อนข้างสูงจากไขมัน','เพราะแทบไม่มีสารอาหาร','เพราะกินมากแล้วจะขม'],0,'ไขมันให้พลังงานสูง ถ้ากินทั้งผลจะได้ราว 240 กิโลแคลอรีจาก​อะ⁠โว⁠คา⁠โดอย่างเดียว กินทีละน้อยจึงได้ประโยชน์โดยพลังงานไม่เกิน']}];
+const SHORT=['ไขมันดี','ใยอาหาร','โพแทสเซียม','โฟเลต','พลังงาน'];
+const seen=new Set(),got=new Set(),sliced=new Set();let slicing=false,sPts=[],pitOut=false,twisting=false,pitRot=0,pitAcc=0,pitLast=0,pitDown=null,pitTick=0,curSpot=-1,cutDone=false,cutting=false,prog=0,lastSnd=0;
+$('#avo').insertAdjacentHTML('beforeend',spots.map((s,i)=>`<button class="spot" data-i="${i}" style="left:${s.x}%;top:${s.y}%;transition-delay:${i*.12}s" aria-label="ดูข้อมูล ${s.t}"><span class="bang">!</span></button>`).join(''));
+/* cutting */
+const svgA=$('#avoSvg'),Y0=40,Y1=470;
+const svgPt=e=>{const r=svgA.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*400,y:(e.clientY-r.top)/r.height*500}};
+function setCut(p){prog=p;const y=Y0+(Y1-Y0)*p;$('#cutLine').setAttribute('y2',y);$('#knife').setAttribute('transform',`translate(200 ${y})`)}
+function tip(h){$('#s2tip').innerHTML=h;replay($('#s2 .bubble'),'pop')}
+function retract(msg){const from=prog,t0=performance.now();sfx.unpop();tip(`<b>${msg}</b> ลองลากใหม่จากด้านบนตามเส้นประนะ`);
+ const f=n=>{const k=Math.min(1,(n-t0)/250);setCut(from*(1-k));if(k<1&&!cutting)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function finishCut(){if(cutDone)return;cutDone=true;cutting=false;setCut(1);sfx.chop();react();$('#cutBtn').hidden=true;
+ const av=$('#avo');av.classList.add('cut');setTimeout(()=>{av.classList.add('pit');sfx.pop();showFact(-1);updSpots();const cb=$('#cutBtn');cb.textContent='หมุนด้วยปุ่มแทน';cb.hidden=false},RM.matches?0:1000);
+ tip('<b>ผ่าสำเร็จ!</b> ต่อไป<b>หมุนเอาเมล็ดออก</b> ลากนิ้ววนรอบเมล็ด หรือแตะเมล็ดหลายครั้ง')}
+const PC=[200,345];
+function setPit(){$('#pitR').setAttribute('transform',`rotate(${pitRot} 200 345)`);$('#pitProg').setAttribute('stroke-dasharray',`${Math.min(100,pitAcc/(2*Math.PI*.85)*100)} 100`)}
+function twist(d){pitRot+=d*180/Math.PI;pitAcc+=Math.abs(d);setPit();if(Math.abs(pitRot-pitTick)>25){pitTick=pitRot;noise(0,.07,.12,700);tone(90+Math.random()*30,0,.06,'triangle',.06)}if(pitAcc>=2*Math.PI*.85)popPit()}
+function popPit(){if(pitOut)return;pitOut=true;twisting=false;const av=$('#avo');av.classList.remove('pit');av.classList.add('pitout');$('#cutBtn').hidden=true;
+ tone(300,0,.25,'sine',.25,1200);sfx.whoosh();react();confetti(40,$('#pitR'));
+ setTimeout(()=>{av.classList.add('ready','slice');sfx.pop();drawGuides();showFact(-1);const cb=$('#cutBtn');cb.textContent='หั่นด้วยปุ่มแทน';cb.hidden=false;tip('<b>เยี่ยม! เอาเมล็ดออกแล้ว</b> ต่อไป<b>หั่นเป็นแว่น</b> ลากมีดจากขอบเนื้อด้านหนึ่งไปอีกด้านตามเส้นประ ทีละเส้น แต่ละแว่นจะมีสารอาหารโผล่ขึ้นมา')},RM.matches?0:800)}
+/* slicing */
+const ROWS=[[120,166,234],[190,128,272],[258,98,302],[330,80,320],[400,76,324]];
+const SL=ROWS.map(([y,a,b])=>[a,y,b,y]);
+function drawGuides(){$('#sguides').innerHTML=ROWS.map(([y,a,b],i)=>sliced.has(i)?'':`<line class="sg" x1="${a}" y1="${y}" x2="${b}" y2="${y}"/>`).join('')}
+let band={};
+function sliceAt(i){if(sliced.has(i))return;sliced.add(i);const[y,a,b]=ROWS[i];
+ $('#slices').insertAdjacentHTML('beforeend',`<g class="cutm"><line x1="${a}" y1="${y+3}" x2="${b}" y2="${y+3}" stroke="#5f8a1e" stroke-width="6" stroke-linecap="round" opacity=".6"/><line x1="${a}" y1="${y}" x2="${b}" y2="${y}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".85"/>${[0,1,2,3,4].map(k=>`<circle class="drop" cx="${a+(b-a)*(k+.5)/5}" cy="${y-4}" r="${3+k%2*2}" fill="#d6e889"/>`).join('')}</g>`);
+ noise(0,.14,.32,4200);tone(900,0,.1,'triangle',.08,300);setTimeout(sfx.pop,180);
+ const sp=document.querySelector(`.spot[data-i="${i}"]`);sp.style.transitionDelay='.15s';sp.classList.add('on');
+ drawGuides();updSpots();
+ if(sliced.size===5){$('#avo').classList.remove('slice');$('#knife2').style.display='none';$('#cutBtn').hidden=true;react();tip('<b>หั่นครบ 5 แว่นแล้ว!</b> อ่านข้อมูลแต่ละจุด แล้วตอบคำถามให้ถูกเพื่อเก็บ ตอบถูกแล้วจะไปจุดถัดไปให้เอง');const fk=[0,1,2,3,4].find(k=>!got.has(k)&&!seen.has(k))??[0,1,2,3,4].find(k=>!got.has(k));if(fk!==undefined&&curSpot!==fk&&!(curSpot>=0&&!got.has(curSpot)))setTimeout(()=>openSpot(fk),RM.matches?0:500);else showFact(curSpot)}
+ else{toast(sliced.size===1?'เจอแล้ว! แตะจุดที่โผล่มาดูได้เลย':`หั่นแล้ว ${sliced.size}/5 แว่น`);if(sliced.size===1&&curSpot<0)showFact(-1)}}
+function toast(m){let t=$('#avoToast');if(!t){t=document.createElement('div');t.id='avoToast';t.setAttribute('aria-live','polite');$('#avo').append(t)}t.textContent=m;replay(t,'tst')}
+function scan(p){ROWS.forEach(([y,a,b],i)=>{if(sliced.has(i)||Math.abs(p.y-y)>26)return;const x=Math.max(a,Math.min(b,p.x)),r=band[i]||(band[i]={lo:x,hi:x});r.lo=Math.min(r.lo,x);r.hi=Math.max(r.hi,x);if(r.hi-r.lo>=(b-a)*.6)sliceAt(i)})}
+function moveKnife(p){const k=$('#knife2');k.style.display='';k.setAttribute('transform',`translate(${p.x} ${p.y})`)}
+svgA.addEventListener('pointerdown',e=>{if(!$('#avo').classList.contains('slice'))return;slicing=true;band={};const p=svgPt(e);sPts=[p];moveKnife(p);scan(p);svgA.setPointerCapture(e.pointerId);e.preventDefault()});
+svgA.addEventListener('pointermove',e=>{const p=svgPt(e);if($('#avo').classList.contains('slice')&&e.pointerType!=='touch')moveKnife(p);if(!slicing)return;const q=sPts[sPts.length-1];sPts.push(p);
+ const n=Math.max(1,Math.ceil(Math.hypot(p.x-q.x,p.y-q.y)/6));for(let k=1;k<=n;k++)scan({x:q.x+(p.x-q.x)*k/n,y:q.y+(p.y-q.y)*k/n});
+ $('#trail').setAttribute('points',sPts.slice(-14).map(t=>t.x.toFixed(0)+','+t.y.toFixed(0)).join(' '))});
+svgA.addEventListener('pointerleave',()=>{if(!slicing)$('#knife2').style.display='none'});
+const endSlice=()=>{if(!slicing)return;slicing=false;
+ const a=sPts[0],z=sPts[sPts.length-1];if(sPts.length<4||Math.hypot(z.x-a.x,z.y-a.y)<12){let bi=-1,bd=30;ROWS.forEach(([y,l,r],i)=>{if(sliced.has(i)||a.x<l-20||a.x>r+20)return;const d=Math.abs(a.y-y);if(d<bd){bd=d;bi=i}});if(bi>=0)sliceAt(bi)}
+ else if(!sliced.size||Object.keys(band).length&&!Object.keys(band).some(k=>sliced.has(+k)))toast('เกือบแล้ว! ลากให้ยาวจากขอบหนึ่งไปอีกขอบ');
+ setTimeout(()=>{if(!slicing)$('#trail').setAttribute('points','')},120)};
+svgA.addEventListener('pointerup',endSlice);svgA.addEventListener('pointercancel',endSlice);
+const pitAng=p=>Math.atan2(p.y-PC[1],p.x-PC[0]);
+svgA.addEventListener('pointerdown',e=>{if(!cutDone||pitOut||!$('#avo').classList.contains('pit'))return;const p=svgPt(e);if(Math.hypot(p.x-PC[0],p.y-PC[1])>150)return;
+ twisting=true;pitLast=pitAng(p);pitDown={x:e.clientX,y:e.clientY,moved:0};svgA.setPointerCapture(e.pointerId);e.preventDefault()});
+svgA.addEventListener('pointermove',e=>{if(!twisting)return;const p=svgPt(e),a=pitAng(p);let d=a-pitLast;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;pitLast=a;pitDown.moved+=Math.abs(d);twist(d)});
+const endTwist=()=>{if(!twisting)return;twisting=false;if(pitDown&&pitDown.moved<.15){const t0=performance.now(),from=pitRot;sfx.tap();const f=n=>{const k=Math.min(1,(n-t0)/220);const step=72*Math.PI/180;const cur=from+72*k;twist((cur-pitRot)*Math.PI/180);if(k<1&&!pitOut)requestAnimationFrame(f)};requestAnimationFrame(f)}};
+svgA.addEventListener('pointerup',endTwist);svgA.addEventListener('pointercancel',()=>{twisting=false});
+svgA.addEventListener('pointerdown',e=>{if(cutDone)return;const p=svgPt(e);
+ if(Math.abs(p.x-200)<80&&p.y<Y0+(Y1-Y0)*prog+110){cutting=true;svgA.setPointerCapture(e.pointerId);e.preventDefault()}});
+svgA.addEventListener('pointermove',e=>{if(!cutting)return;const p=svgPt(e);
+ if(Math.abs(p.x-200)>100){cutting=false;retract('มีดหลุดเส้นแล้ว!');return}
+ const np=Math.max(prog,Math.min(1,(p.y-Y0)/(Y1-Y0)));if(np-lastSnd>.07){lastSnd=np;noise(0,.06,.1,3200)}setCut(np);if(np>=.92)finishCut()});
+const endCut=()=>{if(cutting&&!cutDone){cutting=false;lastSnd=0;retract('เกือบแล้ว! ต้องลากลงไปให้สุดเส้น')}};
+svgA.addEventListener('pointerup',endCut);svgA.addEventListener('pointercancel',endCut);
+$('#cutBtn').onclick=()=>{if(cutDone){if(pitOut){const n=SL.findIndex((l,i)=>!sliced.has(i));if(n>=0)sliceAt(n);return}if(!pitOut&&$('#avo').classList.contains('pit')){let last=performance.now();const f=n=>{twist(Math.min(.3,(n-last)/1000*7));last=n;if(!pitOut)requestAnimationFrame(f)};requestAnimationFrame(f)}return}const t0=performance.now(),from=prog;const f=n=>{const k=Math.min(1,(n-t0)/(RM.matches?1:600));setCut(from+(1-from)*k);if(k<1)requestAnimationFrame(f);else finishCut()};requestAnimationFrame(f)};
+/* facts + questions */
+function qHtml(i){const s=spots[i],ok=got.has(i);
+ return `<div class="qbox" id="qbox"><p class="ql">${ok?'เก็บจุดนี้แล้ว':'ตอบให้ถูกเพื่อเก็บจุดนี้'}</p><p><b>${s.q[0]}</b></p><div class="opts" id="spotQ">${s.q[1].map((o,j)=>`<button class="opt${ok&&j===s.q[2]?' right':''}" data-j="${j}" ${ok?'disabled':''}>${o}</button>`).join('')}</div><div id="spotFb">${ok?`<div class="note"><b>เก็บจุดนี้แล้ว!</b> ${s.q[3]}</div>`:''}</div></div>`}
+function showFact(i){
+ if(i<0){$('#fact').innerHTML=cutDone&&!pitOut?`<div class="fh"><div><h3>หมุนเอาเมล็ดออก</h3><p>ลากนิ้วหรือเมาส์วนรอบเมล็ดสีน้ำตาลจนวงสีส้มเต็ม หรือแตะเมล็ดซ้ำ ๆ ก็ได้</p><p class="muted">รู้ไหม? เมล็ด​อะ⁠โว⁠คา⁠โดไม่ใช่ส่วนที่รับประทาน ส่วนที่กินคือเนื้อสีเขียวอมเหลืองรอบ ๆ</p></div></div>`:cutDone&&!sliced.size?`<div class="fh"><div><h3>หั่นเป็นแว่น ๆ</h3><p>ลากมีดจากขอบเนื้อด้านหนึ่งไปอีกด้านตามเส้นประ เหมือนหั่น​อะ⁠โว⁠คา⁠โดเป็นแว่น แต่ละแว่นจะมีจุดสารอาหารโผล่ขึ้นมา</p><p class="muted">แตะที่เส้นประ หรือกดปุ่มด้านล่างก็หั่นได้</p></div></div>`:cutDone?`<div class="fh"><div><h3>สารอาหารใน​อะ⁠โว⁠คา⁠โด</h3><p class="muted">แตะจุด ! บนภาพเพื่อเปิดข้อมูลทีละอย่าง</p></div></div><div class="nlist">${spots.map((s,k)=>`<span><svg class="ni" viewBox="0 0 24 24"><use href="#ni${k}"/></svg>${s.t}</span>`).join('')}</div>`
+  :`<div class="fh"><div><h3>ก่อนเริ่มสำรวจ</h3><p>​อะ⁠โว⁠คา⁠โดยังไม่ได้ผ่า ลากมีดตามเส้นประจากขั้วผลลงไปจนสุดก้นผล</p><p class="muted">ข้างในมีสารอาหาร 5 อย่างรอให้คุณค้นพบ</p></div></div>`}
+ else{const s=spots[i];$('#fact').innerHTML=`<div class="flip"><div class="fh"><svg class="ni big2" viewBox="0 0 24 24" aria-hidden="true"><use href="#ni${i}"/></svg><div><p class="muted">จุดที่ ${i+1} จาก 5</p><h3>${s.t}</h3></div></div><div class="big">${s.v}</div><p class="muted">${s.of}</p><div class="meter" aria-hidden="true"><i style="width:0"></i></div><p class="mcap">${s.ml}</p>${s.pl?`<p class="muted">${s.pl}</p>`:''}<p>${s.d}</p>${qHtml(i)}</div>`;
+  const m=s.v.match(/[\d.]+/)[0],big=$('#fact .big');big.setAttribute('aria-label',s.v);countUp(big,parseFloat(m),(m.split('.')[1]||'').length,s.v.slice(0,s.v.indexOf(m)),s.v.slice(s.v.indexOf(m)+m.length));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const bar=$('#fact .meter i');if(bar)bar.style.width=s.pct+'%'}))}
+ if(pitOut)$('#fact').insertAdjacentHTML('beforeend',`<div class="chips">${spots.map((s,k)=>`<span class="chip${got.has(k)?' ok':''}">${got.has(k)?'✓ ':''}${s.t}</span>`).join('')}</div>`);
+ updSpots();
+}
+function updSpots(){
+ const miss=spots.map((x,k)=>k).filter(k=>!got.has(k)),pend=miss.filter(k=>seen.has(k)),fresh=miss.filter(k=>!seen.has(k)),nm=k=>`<span class="mc">${spots[k].t}</span>`;
+ const b=$('#to3'),ok=pitOut&&!miss.length;b.classList.toggle('locked',!ok);b.setAttribute('aria-disabled',!ok);
+ $('#spotKey').hidden=!pitOut;
+ $('#need').innerHTML=!cutDone?'<b>ยังไปต่อไม่ได้</b> ขั้นแรกต้องผ่า​อะ⁠โว⁠คา⁠โดก่อน':!pitOut?'<b>ยังไปต่อไม่ได้</b> ต่อไปต้องหมุนเอาเมล็ดออก'
+  :ok?'<b>เก็บครบ 5 จุดแล้ว!</b> ไปด่านต่อไปได้เลย'
+  :!sliced.size?'<b>ยังไปต่อไม่ได้</b> หั่น​อะ⁠โว⁠คา⁠โดเป็นแว่นเพื่อหาจุดสารอาหาร 5 จุด':`<div class="pbar" aria-label="เก็บแล้ว ${got.size} จาก 5 จุด">${spots.map((x,k)=>`<i class="${got.has(k)?'g':seen.has(k)?'p':''}"></i>`).join('')}<b>เก็บแล้ว ${got.size}/5</b></div>`
+   +(pend.length?`<p><b>เปิดแล้วแต่ยังไม่ได้ตอบคำถาม:</b> ${pend.map(nm).join('')}</p>`:'')
+   +(fresh.filter(k=>sliced.has(k)).length?`<p><b>ยังไม่ได้เปิด:</b> ${fresh.filter(k=>sliced.has(k)).map(nm).join('')}</p>`:'')+(sliced.size<5?`<p><b>ยังหั่นไม่ครบ:</b> เหลืออีก ${5-sliced.size} แว่น</p>`:'');
+ document.querySelectorAll('.spot').forEach(b=>{const k=+b.dataset.i;b.classList.toggle('seen',seen.has(k));b.classList.toggle('got',got.has(k));b.classList.toggle('cur',k===curSpot);b.innerHTML=(seen.has(k)?`<span class="lbl">${SHORT[k]}</span>`:'<span class="bang">!</span>')+(got.has(k)?'<i class="sb ok">✓</i>':seen.has(k)?'<i class="sb">?</i>':'')})}
+function openSpot(k){autoStop();curSpot=k;seen.add(k);sfx.pop();showFact(k);const q=$('#qbox');const bh=RM.matches?'auto':'smooth';
+ if(innerWidth>820){if(q){const r=q.getBoundingClientRect();if(r.bottom>innerHeight)window.scrollBy({top:r.bottom-innerHeight+16,behavior:bh})}}
+ else{const r=$('#fact').getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)$('#fact').scrollIntoView({behavior:bh,block:'start'})}}
+$('#avo').addEventListener('click',e=>{const b=e.target.closest('.spot');if(!b||!sliced.has(+b.dataset.i))return;openSpot(+b.dataset.i)});
+$('#fact').addEventListener('click',e=>{const b=e.target.closest('#spotQ .opt');if(!b||b.disabled)return;const s=spots[curSpot],j=+b.dataset.j;
+ if(j===s.q[2]){got.add(curSpot);b.classList.add('right');$('#spotQ').querySelectorAll('.opt').forEach(o=>o.disabled=true);
+  $('#spotFb').innerHTML=`<div class="note pop"><b>ถูกต้อง เก็บจุดนี้แล้ว!</b> ${s.q[3]}</div>`;
+  $('#fact .chips').outerHTML=`<div class="chips">${spots.map((x,k)=>`<span class="chip${got.has(k)?' ok':''}">${got.has(k)?'✓ ':''}${x.t}</span>`).join('')}</div>`;
+  updSpots();replay(document.querySelector(`.spot[data-i="${curSpot}"]`),'pop');
+  if(got.size===5){sfx.unlock();react();confetti(90,$('#to3'));tip('<b>สุดยอด!</b> เก็บข้อมูลครบทั้ง 5 จุดแล้ว ไปไขความเชื่อในด่านที่ 3 กันเลย')}else{sfx.right();react();confetti(30,b);
+   const ks=spots.map((x,k)=>k).filter(k=>sliced.has(k)&&!got.has(k)),nx=ks.find(k=>k>curSpot)??ks[0];
+   if(nx!==undefined){$('#spotFb').insertAdjacentHTML('beforeend',`<button class="btn" id="nextSpot">จุดถัดไป: ${SHORT[nx]} →</button>`);const nb=$('#nextSpot');nb.onclick=()=>openSpot(nx);autoGo(nb,3200,()=>openSpot(nx))}
+   else{$('#spotFb').insertAdjacentHTML('beforeend',`<button class="btn" id="nextSpot">หั่นแว่นถัดไป ↑</button>`);const nb=$('#nextSpot');const f=()=>{autoStop();$('#avo').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});toast('หั่นแว่นถัดไปเพื่อหาจุดใหม่')};nb.onclick=f;autoGo(nb,3200,f)}}}
+ else{b.classList.add('wrong');b.disabled=true;sfx.wrong();react($('#qbox'));$('#spotFb').innerHTML=`<div class="note pop"><b>ยังไม่ใช่</b> ลองอ่านข้อมูลด้านบนอีกครั้ง แล้วเลือกใหม่</div>`}});
+showFact(-1);
+$('#to3').onclick=()=>{
+ if(cutDone&&got.size===5){done.add(2);go(3);return}
+ sfx.wrong();replay($('#to3'),'shake');
+ if(!cutDone){tip('<b>ยังไปต่อไม่ได้นะ</b> ต้องผ่า​อะ⁠โว⁠คา⁠โดก่อน ลากมีดตามเส้นประจากบนลงล่างให้สุด');$('#avo').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});return}
+ if(pitOut&&sliced.size<5&&!spots.some((x,k)=>seen.has(k)&&!got.has(k))){tip(`<b>ยังไปต่อไม่ได้นะ</b> ยังหั่นไม่ครบ เหลืออีก ${5-sliced.size} แว่น ลากมีดจากขอบหนึ่งไปอีกขอบตามเส้นประ`);$('#avo').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});return}
+ if(!pitOut){tip('<b>ยังไปต่อไม่ได้นะ</b> ต้องหมุนเอาเมล็ดออกก่อน ลากวนรอบเมล็ด หรือแตะเมล็ดซ้ำ ๆ');$('#avo').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});return}
+ const pend=spots.map((x,k)=>k).filter(k=>seen.has(k)&&!got.has(k)),fresh=spots.map((x,k)=>k).filter(k=>!seen.has(k));
+ document.querySelectorAll('.spot').forEach(sp=>{if(!got.has(+sp.dataset.i))replay(sp,'nudge')});
+ if(pend.length){curSpot=pend[0];showFact(curSpot);tip(`<b>ยังขาดอีก ${5-got.size} จุด</b> จุด “${spots[curSpot].t}” เปิดแล้วแต่ยังไม่ได้ตอบคำถาม ตอบให้ถูกในกล่องคำถามด้านขวาเพื่อเก็บจุดนี้`);
+  const q=$('#qbox');q.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});replay(q,'glow')}
+ else{tip(`<b>ยังขาดอีก ${5-got.size} จุด</b> ยังมีจุด ! ที่ยังไม่ได้เปิด แตะจุดที่กะพริบบนผล​อะ⁠โว⁠คา⁠โด แล้วตอบคำถามให้ถูก`);$('#avo').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'})}};
+
+/* stage 3 */
+const myths=[
+ ['ไขมันทุกชนิดไม่ดีต่อร่างกาย',false,'ร่างกายต้องการไขมันเพื่อสร้างเซลล์และดูดซึมวิตามินที่ละลายในไขมัน ได้แก่ วิตามินเอ ดี อี และเค สิ่งสำคัญคือเลือกชนิดของไขมัน ลดไขมันอิ่มตัวและหลีกเลี่ยงไขมันทรานส์'],
+ ['​อะ⁠โว⁠คา⁠โดเป็นไขมันดี จึงกินเท่าไรก็ได้ไม่อ้วน',false,'​อะ⁠โว⁠คา⁠โดให้พลังงานราว 160 กิโลแคลอรีต่อ 100 กรัม ถ้ากินเกินความต้องการ พลังงานส่วนเกินก็ทำให้น้ำหนักเพิ่มได้เหมือนอาหารอื่น'],
+ ['​อะ⁠โว⁠คา⁠โดเป็นแหล่งของใยอาหาร',true,'เนื้อ​อะ⁠โว⁠คา⁠โด 100 กรัมมีใยอาหารราว 6.7 กรัม ซึ่งช่วยสนับสนุนการทำงานของระบบขับถ่าย'],
+ ['กิน​อะ⁠โว⁠คา⁠โดทุกวันช่วยรักษาโรคหัวใจให้หายได้',false,'ไม่มีอาหารชนิดเดียวที่รักษาโรคได้ งานวิจัยพบว่าการใช้​อะ⁠โว⁠คา⁠โดแทนอาหารที่มีไขมันอิ่มตัวสูง ร่วมกับการกินอาหารที่หลากหลายและการใช้ชีวิตที่ดี อาจช่วยลดความเสี่ยงได้ แต่ไม่ใช่การรักษา'],
+ ['ทา​อะ⁠โว⁠คา⁠โดบดบนขนมปังแทนเนย เป็นการเปลี่ยนไปใช้ไขมันที่ดีกว่า',true,'เนยมีไขมันอิ่มตัวสูง ส่วน​อะ⁠โว⁠คา⁠โดมีไขมันไม่อิ่มตัวเชิงเดี่ยวเป็นส่วนใหญ่ และยังได้ใยอาหารเพิ่มด้วย นี่คือการใช้แทน ไม่ใช่การกินเพิ่ม'],
+ ['​อะ⁠โว⁠คา⁠โดเป็นผลไม้ จึงนับแทนผลไม้อย่างส้มหรือฝรั่งในมื้ออาหารได้เหมือนกัน',false,'​อะ⁠โว⁠คา⁠โดมีไขมันสูงและน้ำตาลต่ำ ต่างจากผลไม้ทั่วไปมาก ในการวางแผนมื้ออาหาร นักโภชนาการจึงมักนับ​อะ⁠โว⁠คา⁠โดอยู่ในกลุ่มไขมัน']];
+let mi=0;const mres=[];
+function renderMyth(){
+ const m=myths[mi];$('#mythNo').textContent=`ข้อที่ ${mi+1} จาก ${myths.length}`;$('#mythText').textContent=`“${m[0]}”`;replay($('#mythText'),'flip');
+ $('#dots').innerHTML=myths.map((_,k)=>`<i class="${mres[k]===undefined?'':mres[k]?'r':'w'}${k===mi?' c':''}"></i>`).join('');
+ const a=mres[mi]!==undefined;['#tfT','#tfF'].forEach(s=>{const b=$(s);b.disabled=a;b.className='opt'});
+ $('#mythFb').innerHTML='';$('#mythNext').disabled=true;$('#mythNext').textContent=mi===myths.length-1?'สรุปผล':'ข้อต่อไป';
+ $('#mythScore').textContent=`ตอบถูก ${mres.filter(Boolean).length} ข้อ`;
+}
+function answer(v){
+ const m=myths[mi],ok=v===m[1];mres[mi]=ok;
+ $('#tfT').disabled=$('#tfF').disabled=true;
+ $(m[1]?'#tfT':'#tfF').classList.add('right');if(!ok)$(v?'#tfT':'#tfF').classList.add('wrong');
+ if(ok){sfx.right();react();confetti(35,$(m[1]?'#tfT':'#tfF'))}else{sfx.wrong();react($('#s3 .card'))}
+ setTimeout(()=>autoGo($('#mythNext'),ok?3400:4600,mythNextH),0);
+ $('#mythFb').innerHTML=`<div class="note pop"><b>${ok?'ถูกต้อง!':'ยังไม่ใช่'}</b> ข้อนี้ “${m[1]?'จริง':'ไม่จริง'}” ${m[2]}</div>`;
+ $('#mythNext').disabled=false;
+ $('#dots').innerHTML=myths.map((_,k)=>`<i class="${mres[k]===undefined?'':mres[k]?'r':'w'}${k===mi?' c':''}"></i>`).join('');
+ $('#mythScore').textContent=`ตอบถูก ${mres.filter(Boolean).length} ข้อ`;
+}
+$('#tfT').onclick=()=>answer(true);$('#tfF').onclick=()=>answer(false);
+const mythNextH=()=>{autoStop();
+ if(mi<myths.length-1){mi++;sfx.tap();renderMyth();return}
+ sfx.unlock();react();replay($('#mythText'),'flip');
+ const n=mres.filter(Boolean).length;
+ $('#mythText').textContent=`แยกความเชื่อได้ถูก ${n} จาก ${myths.length} ข้อ`;
+ $('#mythNo').textContent='สรุปด่านที่ 3';
+ $('#mythFb').innerHTML=`<div class="note">หลักจำง่าย: ถ้าข้อความบอกว่าอาหารชนิดเดียว “รักษา” โรคได้ หรือ “กินเท่าไรก็ได้” ให้ตั้งคำถามและตรวจสอบกับแหล่งข้อมูลที่เชื่อถือได้ก่อนเชื่อหรือแชร์</div>`;
+ $('#tfT').disabled=$('#tfF').disabled=true;
+ const nx=$('#mythNext');nx.textContent='ไปด่านที่ 4';nx.onclick=()=>{done.add(3);go(4)};
+};
+$('#mythNext').onclick=mythNextH;
+renderMyth();
+
+/* stage 4 */
+const F={
+ salad:{n:'สลัดผักรวม (ไม่ราดน้ำสลัด)',p:'1 ทัพพี',g:'veg',k:25,f:0},broc:{n:'บรอกโคลีลวก',p:'1 ทัพพี',g:'veg',k:25,f:0},mg:{n:'ผัดผักบุ้ง',p:'1 ทัพพี',g:'veg',k:70,f:5,tag:'ผัดด้วยน้ำมัน',why:'ผัดผักบุ้งใช้น้ำมันผัดราว 1 ช้อนชา ได้ไขมันเพิ่มราว 5 กรัม ขณะที่ผักลวกหรือผักสดแทบไม่มีไขมันเลย จะเก็บไว้หรือเปลี่ยนก็ได้ ลองดูแถบไขมันประกอบ'},cuc:{n:'แตงกวามะเขือเทศ',p:'1 ทัพพี',g:'veg',k:10,f:0},
+ rice:{n:'ข้าวกล้อง',p:'2 ทัพพี',g:'carb',k:160,f:0},bread:{n:'ขนมปังโฮลวีต',p:'2 แผ่น',g:'carb',k:160,f:0},sticky:{n:'ข้าวเหนียวมูน',p:'1 ทัพพี',g:'carb',k:300,f:10,tag:'มีกะทิและน้ำตาล',why:'ข้าวเหนียวมูนมีกะทิและน้ำตาล พลังงานเกือบ 2 เท่าของข้าวกล้อง 2 ทัพพี และมีไขมันจากกะทิราว 10 กรัม'},
+ chick:{n:'อกไก่ย่าง (ไม่มีหนัง)',p:'90 ก.',g:'prot',k:150,f:3},egg:{n:'ไข่ต้ม',p:'2 ฟอง',g:'prot',k:155,f:10.6},tofu:{n:'เต้าหู้แข็ง',p:'90 ก.',g:'prot',k:130,f:8},fish:{n:'ปลานึ่ง',p:'90 ก.',g:'prot',k:105,f:2},pork:{n:'หมูสามชั้นทอด',p:'90 ก.',g:'prot',k:450,f:42,tag:'ทอด ไขมันสูง',why:'หมูสามชั้นทอด 90 กรัมมีไขมันราว 42 กรัม เกินที่ควรได้ทั้งมื้อไปแล้ว ลองเปลี่ยนเป็นปลา ไก่ หรือเต้าหู้ดูนะ'},
+ orange:{n:'ส้ม',p:'1 ส่วน',g:'fruit',k:60,f:0},guava:{n:'ฝรั่ง',p:'1 ส่วน',g:'fruit',k:60,f:0},melon:{n:'แตงโม',p:'10–12 ชิ้นคำ',g:'fruit',k:60,f:0}};
+const portions=[['ไม่ใส่',0],['1/4 ผล',38],['1/3 ผล',50],['1/2 ผล',75],['1 ผล',150]];
+const steps=[{g:'veg',t:'ผัก',ask:'เลือกผัก 2 อย่าง',max:2},{g:'carb',t:'ข้าวแป้ง',ask:'เลือกข้าวหรือแป้ง 1 อย่าง',max:1},{g:'prot',t:'โปรตีน',ask:'เลือกโปรตีน 1 อย่าง',max:1},{g:'avo',t:'​อะ⁠โว⁠คา⁠โด',ask:'ใส่​อะ⁠โว⁠คา⁠โดเท่าไรดี?'},{g:'fruit',t:'ผลไม้',ask:'เลือกผลไม้เป็นของว่างข้างจาน (ไม่บังคับ)',max:1}];
+const slots={veg:[[112,112],[112,208]],carb:[[222,118]],prot:[[222,202]],fruit:[[44,298]]};
+const pick=[];let avo=0,passed=false,shownK=0,shownF=0,cs=0,advT=0,suppressUntil=0;
+const cnt=g=>pick.filter(i=>F[i].g===g).length;
+function arc(cx,cy,r,a0,a1){const p=a=>[cx+r*Math.cos(a),cy+r*Math.sin(a)];const[x0,y0]=p(a0),[x1,y1]=p(a1);return `M${cx} ${cy}L${x0} ${y0}A${r} ${r} 0 ${a1-a0>Math.PI?1:0} 1 ${x1} ${y1}Z`}
+{const PI=Math.PI;$('#plate').innerHTML=`<circle cx="170" cy="167" r="150" fill="#0002"/><circle cx="170" cy="160" r="150" fill="var(--card)" stroke="var(--line)" stroke-width="3"/><circle cx="170" cy="160" r="136" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+ <path class="sec" id="pv" d="${arc(170,160,124,PI/2,3*PI/2)}"/><path class="sec" id="pc" d="${arc(170,160,124,-PI/2,0)}"/><path class="sec" id="pp" d="${arc(170,160,124,0,PI/2)}"/>
+ <path d="M170 36V284M170 160H294" stroke="var(--card)" stroke-width="4"/>
+ <g font-family="Mitr,sans-serif" font-size="14" fill="var(--ink)" opacity=".55" text-anchor="middle" id="secLbl"><text x="112" y="164">ผัก</text><text x="226" y="164" dy="-40">ข้าวแป้ง</text><text x="226" y="164" dy="56">โปรตีน</text></g>
+ <g id="mess"></g>
+ <g id="shine"></g>
+ <g id="onPlate"></g>
+ <g id="warn"></g>
+ <g id="mood" transform="translate(40 40)"></g>
+ <g id="pa"><g id="paP"><use href="#mas" width="400" height="500" x="-200" y="-250"/></g></g>`}
+let posOf={},lastMood='';
+function renderPlate(newId){const idx={};posOf={};
+ $('#onPlate').innerHTML=pick.map(id=>{const x=F[id],i=idx[x.g]=(idx[x.g]??-1)+1,[px,py]=slots[x.g][i]||slots[x.g][0];posOf[id]=[px,py];
+  return `<g transform="translate(${px} ${py})" class="pi" data-id="${id}" tabindex="0" role="button" aria-label="เอา${x.n}ออกจากจาน"><g class="pin${id===newId?' pop':''}"><circle r="34" fill="#fff" opacity=".6"/><use href="#f-${id}" x="-30" y="-30" width="60" height="60"/></g></g>`}).join('');
+ $('#secLbl').style.display=pick.length?'none':''}
+function tween(el,from,to,dec){if(RM.matches||from===to){el.textContent=to.toFixed(dec);return}const t0=performance.now();const f=n=>{const k=Math.min(1,(n-t0)/500),e=1-(1-k)**3;el.textContent=(from+(to-from)*e).toFixed(dec);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function totals(){const gr=portions[avo][1];return{kcal:pick.reduce((s,i)=>s+F[i].k,0)+gr*1.6,fat:pick.reduce((s,i)=>s+F[i].f,0)+gr*.147,gr}}
+function missions(){const v=cnt('veg'),c=cnt('carb'),p=cnt('prot'),{kcal,fat}=totals(),pl=portions[avo][0];
+ const top=pick.slice().sort((a,b)=>F[b].f-F[a].f)[0];
+ const eOk=pick.length>0&&kcal<=700&&fat<=22;
+ return [
+  {ok:v===2,s:0,t:`ผัก 2 อย่าง`,now:`${v}/2`},
+  {ok:c===1,s:1,t:`ข้าวหรือแป้ง 1 อย่าง`,now:`${c}/1`},
+  {ok:p===1,s:2,t:`โปรตีน 1 อย่าง`,now:`${p}/1`},
+  {ok:avo===1||avo===2,s:3,t:`​อะ⁠โว⁠คา⁠โด 1/4–1/3 ผล`,now:avo?pl:'ยังไม่ใส่',why:avo>2?'มากเกินไป ลดลงหน่อยนะ':''},
+  {ok:eOk,s:top&&F[top].f>=7?['veg','carb','prot','avo','fruit'].indexOf(F[top].g):3,t:`พลังงาน ≤ 700 kcal และไขมัน ≤ 22 กรัม`,now:`${Math.round(kcal)} kcal, ${fat.toFixed(1)} ก.`,
+   why:!pick.length?'':kcal>700||fat>22?(top&&F[top].f>=7?`ลองเปลี่ยน${F[top].n} (ไขมัน ${F[top].f} ก.)`:'ลองลด​อะ⁠โว⁠คา⁠โดลง'):''}]}
+function evalPlate(){
+ const v=cnt('veg'),c=cnt('carb'),p=cnt('prot'),f=cnt('fruit'),{kcal,fat,gr}=totals();
+ const fill=(n,need,col)=>n>=need?col+'99':n>0?col+'44':'var(--line)';
+ $('#pv').setAttribute('fill',fill(v,2,'#5f9e3a'));$('#pc').setAttribute('fill',fill(c,1,'#e8b84a'));$('#pp').setAttribute('fill',fill(p,1,'#e9805b'));
+ $('#pa').setAttribute('transform',`translate(292 278) scale(${.1+avo*.03})`);$('#pa').style.display=avo?'':'none';
+ $('#legend').innerHTML=[['#5f9e3a','ผัก',v,2],['#e8b84a','ข้าวแป้ง',c,1],['#e9805b','โปรตีน',p,1]].map(([col,t,n,need])=>`<span class="${n===need?'full':''}"><i style="background:${col}"></i>${t} ${n}/${need}</span>`).join('')+`<span class="${f?'full':''}"><i style="background:#f39c12"></i>ผลไม้ ${f}</span>`;
+ tween($('#kcal'),shownK,Math.round(kcal),0);tween($('#fatv'),shownF,fat,1);shownK=Math.round(kcal);shownF=fat;
+ const kb=$('#kbar'),fb=$('#fbar');kb.style.width=Math.min(100,kcal/900*100)+'%';fb.style.width=Math.min(100,fat/40*100)+'%';kb.classList.toggle('over',kcal>700);fb.classList.toggle('over',fat>22);
+ $('#fatNote').textContent=gr?`ในจานนี้เป็นไขมันจาก​อะ⁠โว⁠คา⁠โด ${(gr*.147).toFixed(1)} กรัม ซึ่งเป็นไขมันชนิดดี`:'';
+ const M=missions(),n=M.filter(m=>m.ok).length;
+ $('#mScore').textContent=`ผ่าน ${n}/5`;
+ $('#miniStat').innerHTML=`<span>ภารกิจ <b>ผ่าน ${n}/5</b></span><span>พลังงาน <b>${Math.round(kcal)}</b>/700 kcal</span><span>ไขมัน <b>${fat.toFixed(1)}</b>/22 ก.</span>`;
+ $('#mList').innerHTML=M.map((m,i)=>`<li><button class="mi${m.ok?' ok':''}" data-s="${m.s}"><span class="mk" aria-hidden="true">${m.ok?'✓':i+1}</span><span><b>${m.t}</b><small>ตอนนี้: ${m.now}${!m.ok&&m.why?' · '+m.why:''}</small></span></button></li>`).join('');
+ const L=[];
+ pick.forEach(i=>{if(F[i].why)L.push(F[i].why)});
+ if(f)L.push('มีผลไม้เป็นของว่าง ได้ใยอาหารและวิตามินเพิ่ม เยี่ยมมาก');
+ if(pick.length&&kcal<400)L.push(`พลังงานรวม ${Math.round(kcal)} kcal ยังน้อยไปนิดสำหรับ 1 มื้อ (ช่วงที่เหมาะคือราว 400–700)`);
+ $('#checks').innerHTML=L.map(t=>`<li class="warn">${t}</li>`).join('');
+ const pass=n===5,b=$('#to5');renderMood(pass,kcal,fat);b.classList.toggle('locked',!pass);b.setAttribute('aria-disabled',!pass);
+ const miss=M.filter(m=>!m.ok);
+ $('#need4').innerHTML=pass?'<b>ผ่านครบทั้ง 5 ภารกิจ!</b> จานนี้สมดุล หลากหลาย และพลังงานพอดี กดปุ่มด้านขวาเพื่อไปด่านที่ 5'
+  :`<div class="pbar">${M.map(m=>`<i class="${m.ok?'g':''}"></i>`).join('')}<b>ผ่านแล้ว ${n}/5 ภารกิจ</b></div><p><b>ยังขาด:</b> ${miss.map(m=>`<span class="mc">${m.t}</span>`).join('')}</p>`;
+ return pass}
+function renderMood(pass,kcal,fat){
+ const traps=pick.filter(i=>F[i].why),over=kcal>700||fat>22,tooAvo=avo>2,bad=traps.length+(tooAvo?1:0)+(over?1:0);
+ const mood=!pick.length&&!avo?'empty':bad?'messy':pass?'great':'ok';
+ let m='',w='';
+ traps.forEach(i=>{const[px,py]=posOf[i]||[170,160];
+  m+=`<g class="pop" fill="#c99a1e" opacity=".5"><ellipse cx="${px+16}" cy="${py+30}" rx="24" ry="9"/><ellipse cx="${px-26}" cy="${py+12}" rx="11" ry="6"/><circle cx="${px+34}" cy="${py-8}" r="5"/><circle cx="${px-14}" cy="${py-30}" r="3.5"/><path d="M${px+4} ${py+34}q3 10 0 16q-3-6 0-16z"/></g>`;
+  w+=`<g class="pop" transform="translate(${px+26} ${py-26})"><circle r="12" fill="var(--bad)" stroke="#fff" stroke-width="3"/><text y="5.5" text-anchor="middle" font-family="Mitr,sans-serif" font-size="16" font-weight="600" fill="#fff">!</text></g>`});
+ if(tooAvo)m+=`<g class="pop" fill="#8fbf3f" opacity=".85"><path d="M238 232q18-14 34 0q16-6 20 10q14 8 2 20q4 16-14 14q-10 12-24 2q-18 4-18-14q-14-10 0-32z"/><circle cx="226" cy="270" r="6"/><circle cx="300" cy="226" r="5"/><circle cx="262" cy="292" r="4"/></g>`;
+ if(over)m+=`<g class="pop" fill="#b8742a" opacity=".35"><ellipse cx="150" cy="268" rx="40" ry="10"/><ellipse cx="270" cy="96" rx="22" ry="8"/><circle cx="60" cy="150" r="6"/><circle cx="286" cy="150" r="5"/><circle cx="196" cy="40" r="4"/></g>`;
+ $('#mess').innerHTML=m;$('#warn').innerHTML=w;
+ const star=(x,y,r,d)=>`<path class="spark" style="animation-delay:${d}s" d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}z" fill="#f5c542"/>`;
+ $('#shine').innerHTML=mood==='great'?`<circle cx="170" cy="160" r="153" fill="none" stroke="#5fbf4a" stroke-width="5" opacity=".7"/>`+[[30,90,14,0],[312,70,11,.4],[318,230,15,.8],[20,230,10,1.1],[170,6,12,.6],[250,322,10,.2]].map(a=>star(...a)).join(''):'';
+ const F2={great:['#2f7d32','M-8 4q8 9 16 0'],ok:['#e8b84a','M-7 6h14'],messy:['#c2410c','M-8 9q8-9 16 0'],empty:['#a9b89a','M-7 6h14']}[mood];
+ $('#mood').innerHTML=`<circle r="22" fill="${F2[0]}" stroke="#fff" stroke-width="3"/><circle cx="-7" cy="-5" r="3" fill="#fff"/><circle cx="7" cy="-5" r="3" fill="#fff"/><path d="${F2[1]}" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+ const why=[...traps.map(i=>F[i].tag==='ทอด ไขมันสูง'?'ของทอด':F[i].tag==='ผัดด้วยน้ำมัน'?'ผักผัดน้ำมัน':'ขนมหวานกะทิ'),...(tooAvo?['​อะ⁠โว⁠คา⁠โดมากไป']:[]),...(over?['พลังงานหรือไขมันเกิน']:[])];
+ $('#plateMood').innerHTML={great:'<b>จานดูดีมาก!</b> สมดุลและน่ากิน',ok:'<b>กำลังดี</b> เลือกต่อให้ครบภารกิจนะ',messy:`<b>จานเริ่มเละแล้ว</b> ${why.join(' · ')}`,empty:'จานยังว่างอยู่ เริ่มเลือกอาหารได้เลย'}[mood];
+ $('#plateMood').className='mood '+mood;
+ if(mood!==lastMood){if(mood==='messy'){sfx.splat();replay($('#mood'),'shake')}else if(mood==='great')replay($('#mood'),'pop');lastMood=mood}}
+function renderStep(){
+ const S=steps[cs];
+ $('#stepTabs').innerHTML=steps.map((x,i)=>{const done=x.g==='avo'?avo>0:x.g==='fruit'?cnt('fruit')>0:cnt(x.g)>=x.max;return `<button class="tab${i===cs?' on':''}${done?' done':''}" data-i="${i}" aria-current="${i===cs}"><span class="tn">${done?'✓':i+1}</span>${x.t}</button>`}).join('');
+ let body=`<p class="ask"><span class="muted">ขั้นที่ ${cs+1} จาก 5</span><b>${S.ask}</b>${S.max?`<span class="muted">เลือกแล้ว ${cnt(S.g)}/${S.max}</span>`:''}</p><div class="fgrid">`;
+ if(S.g==='avo')body+=portions.map(([pl,gr],i)=>`<button class="fcard${i===avo?' on':''}" data-avo="${i}" aria-pressed="${i===avo}"><svg viewBox="0 0 40 40" aria-hidden="true">${i?`<g transform="translate(20 21) scale(${.035+i*.012})"><use href="#mas" width="400" height="500" x="-200" y="-250"/></g>`:'<circle cx="20" cy="20" r="12" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="4 4"/>'}</svg><span>${pl}<small>${gr?`≈ ${Math.round(gr*1.6)} kcal`:'ไม่เติม​อะ⁠โว⁠คา⁠โด'}</small>${(i===3||i===4)&&i===avo?'<em>มากไปไหม?</em>':''}</span></button>`).join('');
+ else body+=Object.entries(F).filter(([,x])=>x.g===S.g).map(([id,x])=>`<button class="fcard${pick.includes(id)?' on':''}" data-id="${id}" aria-pressed="${pick.includes(id)}"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#f-${id}"/></svg><span>${x.n}<small>${x.p} · ≈ ${x.k} kcal · ไขมัน ${x.f} ก.</small>${x.tag&&pick.includes(id)?`<em>${x.tag}</em>`:''}</span></button>`).join('');
+ $('#stepBody').innerHTML=body+'</div><p class="muted" id="stepMsg">ลองเลือกตามที่คิดว่าดีที่สุด แล้วดูว่าน้อง​อะ⁠โวว่าอย่างไร แตะอีกครั้งเพื่อเอาออก (บนคอมพิวเตอร์ลากไปวางบนจานก็ได้)</p>';
+ const pv=$('#prevStep'),nx=$('#nextStep');pv.hidden=cs===0;nx.hidden=cs===4;if(cs>0)pv.textContent='← หมวด'+steps[cs-1].t;if(cs<4)nx.textContent='หมวด'+steps[cs+1].t+' →';
+ if(passed)$('#stepMsg').innerHTML='<b>จานนี้ผ่านครบ 5 ภารกิจแล้ว</b> กดปุ่ม “ไปด่านที่ 5” ด้านล่างได้เลย';}
+function clearAdv(){clearTimeout(advT);$('#stepBody').classList.remove('busy')}
+function goStep(i){clearAdv();cs=Math.max(0,Math.min(4,i));renderStep();const sb=$('#stepBody');replay(sb,'flip');if(!RM.matches){sb.classList.add('busy');clearTimeout(sb._bt);sb._bt=setTimeout(()=>sb.classList.remove('busy'),460)}}
+function msg(t){const m=$('#stepMsg');if(m){m.innerHTML=`<b>${t}</b>`;replay(m,'pop')}}
+function plateChanged(kind,newId){clearAdv();renderPlate(newId);const ok=evalPlate();renderStep();replay($('#plate'),'wob');if(kind==='avo')replay($('#paP'),'pop');
+ if(ok&&!passed){sfx.unlock();react();confetti(90,$('#plate'));$('#s4tip').innerHTML='<b>ภารกิจสำเร็จ!</b> จานนี้ผ่านครบทั้ง 5 ข้อ กดปุ่ม “ไปด่านที่ 5” ด้านล่างได้เลย';replay($('#s4 .bubble'),'pop')}passed=ok}
+function autoNext(){const S=steps[cs];const full=S.g==='avo'?avo>0:cnt(S.g)>=S.max;if(full&&cs<4){$('#stepBody').classList.add('busy');advT=setTimeout(()=>goStep(cs+1),700)}}
+function addFood(id){const x=F[id],S=steps.find(s=>s.g===x.g);
+ if(pick.includes(id)){pick.splice(pick.indexOf(id),1);sfx.unpop();plateChanged(x.g);return}
+ if(cnt(x.g)>=S.max){if(S.max===1){const old=pick.find(i=>F[i].g===x.g);pick.splice(pick.indexOf(old),1)}
+  else{sfx.wrong();msg(`เลือก${S.t}ครบ ${S.max} อย่างแล้ว แตะอันที่เลือกไว้เพื่อเอาออกก่อน`);replay($('#stepBody .fgrid'),'shake');return}}
+ pick.push(id);sfx.pop();plateChanged(x.g,id);
+ if(x.why){msg(`ใส่${x.n}ลงจานแล้ว · ระวัง: ${x.tag}`);$('#s4tip').innerHTML=`<b>เดี๋ยวก่อน!</b> ${x.why}`;replay($('#s4 .bubble'),'pop');react();replay(document.querySelector(`.fcard[data-id="${id}"] em`),'pop')}
+ else{msg(`ใส่${x.n}ลงจานแล้ว`);autoNext()}}
+$('#stepBody').addEventListener('click',e=>{if(performance.now()<suppressUntil)return;const b=e.target.closest('.fcard');if(!b)return;
+ if(b.dataset.avo!==undefined){const was=avo;avo=+b.dataset.avo;avo>was?sfx.pop():sfx.unpop();plateChanged('avo');msg(avo?`ใส่​อะ⁠โว⁠คา⁠โด ${portions[avo][0]} แล้ว`:'เอา​อะ⁠โว⁠คา⁠โดออกแล้ว');if(avo===1||avo===2)autoNext();else if(avo>2){msg(`ใส่​อะ⁠โว⁠คา⁠โด ${portions[avo][0]} แล้ว · ระวัง: มากไปไหม?`);$('#s4tip').innerHTML=`<b>เดี๋ยวก่อน!</b> ​อะ⁠โว⁠คา⁠โด ${portions[avo][0]} ให้พลังงานราว ${Math.round(portions[avo][1]*1.6)} kcal จากไขมันอย่างเดียว ปริมาณที่เหมาะกับ 1 มื้อคือ 1/4 ถึง 1/3 ผล`;replay($('#s4 .bubble'),'pop');react()}return}
+ addFood(b.dataset.id)});
+$('#stepTabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b){sfx.tap();goStep(+b.dataset.i)}});
+$('#prevStep').onclick=()=>{sfx.tap();goStep(cs-1)};
+$('#nextStep').onclick=()=>{sfx.tap();goStep(cs+1)};
+$('#mList').addEventListener('click',e=>{const b=e.target.closest('.mi');if(!b||b.classList.contains('ok'))return;sfx.tap();goStep(+b.dataset.s);$('#pantry').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})});
+/* drag (mouse and pen only, touch uses tap so the page still scrolls) */
+let drag=null;
+const overPlate=e=>{const r=$('#plate').getBoundingClientRect(),cx=r.left+r.width*170/340,cy=r.top+r.height*160/340;return Math.hypot(e.clientX-cx,e.clientY-cy)<r.width*170/340};
+$('#stepBody').addEventListener('pointerdown',e=>{const b=e.target.closest('.fcard[data-id]');if(!b||e.pointerType==='touch'||e.button>0)return;drag={b,x:e.clientX,y:e.clientY,on:false};b.setPointerCapture(e.pointerId)});
+$('#stepBody').addEventListener('pointermove',e=>{if(!drag)return;
+ if(!drag.on&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>8){drag.on=true;const g=document.createElement('div');g.className='dragGhost';g.innerHTML=drag.b.querySelector('svg').outerHTML;document.body.append(g);drag.g=g;drag.b.classList.add('lift')}
+ if(drag.on){drag.g.style.transform=`translate(${e.clientX-36}px,${e.clientY-36}px)`;$('#plateBox').classList.toggle('hot',overPlate(e))}});
+function endDrag(e,cancel){if(!drag)return;const d=drag;drag=null;if(!d.on)return;suppressUntil=performance.now()+400;d.b.classList.remove('lift');$('#plateBox').classList.remove('hot');d.g.remove();
+ const id=d.b.dataset.id;if(!cancel&&overPlate(e)&&!pick.includes(id))addFood(id);else sfx.unpop()}
+$('#stepBody').addEventListener('pointerup',e=>endDrag(e));$('#stepBody').addEventListener('pointercancel',e=>endDrag(e,true));
+$('#plate').addEventListener('click',e=>{const g=e.target.closest('.pi');if(g){const id=g.dataset.id;pick.splice(pick.indexOf(id),1);sfx.unpop();plateChanged(F[id].g)}});
+$('#plate').addEventListener('keydown',e=>{const g=e.target.closest('.pi');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
+$('#clearPlate').onclick=()=>{pick.length=0;avo=0;sfx.whoosh();plateChanged();goStep(0)};
+$('#to5').onclick=()=>{
+ if(passed){done.add(4);go(5);return}
+ sfx.wrong();replay($('#to5'),'shake');const M=missions(),m=M.find(x=>!x.ok);
+ $('#s4tip').innerHTML=`<b>ยังไปต่อไม่ได้นะ</b> ภารกิจที่ยังไม่ผ่านคือ “${m.t}” (ตอนนี้: ${m.now})${m.why?' '+m.why:''}`;replay($('#s4 .bubble'),'pop');
+ goStep(m.s);const ms=$('#s4 .mission');ms.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});replay(ms,'glow')};
+renderPlate();evalPlate();renderStep();
+
+/* stage 5 */
+const Q=[
+ ['​อะ⁠โว⁠คา⁠โดมีไขมันประเภทใดเป็นส่วนใหญ่?',['ไขมันทรานส์','ไขมันไม่อิ่มตัวเชิงเดี่ยว','ไขมันอิ่มตัว','ไม่มีไขมันเลย'],1,'ไขมันราว 2 ใน 3 ใน​อะ⁠โว⁠คา⁠โดเป็นไขมันไม่อิ่มตัวเชิงเดี่ยว ชนิดเดียวกับที่พบมากในน้ำมันมะกอก'],
+ ['สารอาหารใดใน​อะ⁠โว⁠คา⁠โดช่วยสนับสนุนการทำงานของระบบขับถ่าย?',['คอเลสเตอรอล','น้ำตาล','ใยอาหาร','โซเดียม'],2,'ใยอาหารช่วยสนับสนุนการทำงานของระบบทางเดินอาหารและการขับถ่าย'],
+ ['​อะ⁠โว⁠คา⁠โดสามารถรับประทานแทนอาหารทุกชนิดได้หรือไม่?',['ได้','ได้ หากรับประทานทุกวัน','ไม่ได้ ควรรับประทานอาหารให้หลากหลาย'],2,'ไม่มีอาหารชนิดเดียวที่ให้สารอาหารครบทุกอย่าง สุขภาพดีมาจากความหลากหลายและสมดุล'],
+ ['ปริมาณ​อะ⁠โว⁠คา⁠โดที่มักใช้เป็น 1 ส่วนบริโภค คือเท่าใด?',['ประมาณ 1/3 ผลขนาดกลาง (50 กรัม)','2 ผล','ครึ่งกิโลกรัม','ไม่มีปริมาณที่แนะนำ'],0,'1/3 ผลขนาดกลาง หรือราว 50 กรัม ให้พลังงานประมาณ 80 กิโลแคลอรี'],
+ ['วิธีใดเป็นการเพิ่ม​อะ⁠โว⁠คา⁠โดในมื้ออาหารอย่างเหมาะสม?',['ปั่นกับนมข้นหวานดื่มทุกวัน','ใช้​อะ⁠โว⁠คา⁠โดบดทาขนมปังแทนเนย','กินแทนข้าวทุกมื้อ','ใส่เพิ่มในอาหารทอดทุกจาน'],1,'การใช้แทนไขมันอิ่มตัว เช่น เนย คือการเปลี่ยนชนิดไขมัน โดยไม่เพิ่มพลังงานรวมมากเกินไป'],
+ ['แร่ธาตุใดที่พบใน​อะ⁠โว⁠คา⁠โดค่อนข้างมาก?',['โพแทสเซียม','ไอโอดีน','โซเดียม','ฟลูออไรด์'],0,'เนื้อ​อะ⁠โว⁠คา⁠โด 100 กรัมมีโพแทสเซียมราว 485 มิลลิกรัม มากกว่ากล้วยหอมในน้ำหนักเท่ากัน'],
+ ['ทำไม​อะ⁠โว⁠คา⁠โดจึงให้พลังงานค่อนข้างสูง?',['เพราะมีน้ำตาลมาก','เพราะมีโปรตีนมาก','เพราะมีไขมันมาก','เพราะมีคาเฟอีน'],2,'ไขมันให้พลังงาน 9 กิโลแคลอรีต่อกรัม มากกว่าคาร์โบไฮเดรตและโปรตีนที่ให้ 4 กิโลแคลอรีต่อกรัม'],
+ ['เห็นโพสต์ว่า “กิน​อะ⁠โว⁠คา⁠โดวันละ 2 ผล ลดน้ำหนักได้ 5 กิโลใน 1 สัปดาห์” ควรทำอย่างไร?',['แชร์ต่อทันที เพราะเป็นเรื่องดี','ตรวจสอบกับแหล่งข้อมูลที่เชื่อถือได้ เช่น กรมอนามัย ก่อนเชื่อหรือแชร์','เชื่อเลย เพราะมีคนกดไลก์เยอะ','ซื้อ​อะ⁠โว⁠คา⁠โดมากินวันละ 2 ผลทันที'],1,'ข้อความที่สัญญาผลลัพธ์เร็วเกินจริงจากอาหารชนิดเดียวมักไม่ถูกต้อง ​อะ⁠โว⁠คา⁠โด 2 ผลยังให้พลังงานราว 480 กิโลแคลอรี ควรตรวจสอบกับแหล่งข้อมูลด้านสุขภาพที่เชื่อถือได้ก่อนเสมอ'],
+ ['การจัดจานอาหารสูตร 2:1:1 หมายถึงอะไร?',['ข้าว 2 ส่วน ผัก 1 ส่วน โปรตีน 1 ส่วน','ผัก 2 ส่วน ข้าวหรือแป้ง 1 ส่วน โปรตีน 1 ส่วน','โปรตีน 2 ส่วน ผัก 1 ส่วน ผลไม้ 1 ส่วน','ผลไม้ 2 ส่วน ข้าว 1 ส่วน ไขมัน 1 ส่วน'],1,'สูตร 2:1:1 ของกรมอนามัย คือผักครึ่งจาน ข้าวหรือแป้งหนึ่งในสี่ และโปรตีนหนึ่งในสี่']];
+const ans=Array(Q.length).fill(-1);let checked=false,lastScore=0,qi=0,qT=0;
+function renderQuiz(){clearTimeout(qT);const q=Q[qi],n=ans.filter(a=>a>=0).length;
+ const dots=Q.map((x,k)=>{let c=k===qi?' c':'';if(checked)c+=ans[k]===x[2]?' r':' w';else if(ans[k]>=0)c+=' a';return `<button class="qd${c}" data-k="${k}" aria-label="ไปข้อ ${k+1}">${k+1}</button>`}).join('');
+ $('#quiz').innerHTML=`<div class="qnav">${dots}</div><div class="q flip"><h3>ข้อ ${qi+1}/${Q.length}. ${q[0]}</h3><div class="opts">${q[1].map((o,j)=>{let c='opt';if(checked){if(j===q[2])c+=' right';else if(j===ans[qi])c+=' wrong'}else if(j===ans[qi])c+=' pick';return `<button class="${c}" data-q="${qi}" data-o="${j}" ${checked?'disabled':''} aria-pressed="${j===ans[qi]}">${o}</button>`}).join('')}</div>${checked?`<div class="note"><b>${ans[qi]===q[2]?'ถูกต้อง':'เฉลย: '+q[1][q[2]]}</b> ${q[3]}</div>`:''}</div>
+ <div class="catnav"><button class="lnk" id="qPrev" ${qi===0?'hidden':''}>← ข้อก่อนหน้า</button><button class="lnk" id="qNext" ${qi===Q.length-1?'hidden':''}>ข้อถัดไป →</button></div>`;
+ $('#answered').textContent=checked?`กำลังดูเฉลยข้อ ${qi+1} จาก ${Q.length}`:n<Q.length?`ตอบแล้ว ${n} จาก ${Q.length} ข้อ`:'ตอบครบแล้ว กดส่งคำตอบได้เลย';
+ $('#submit').disabled=n<Q.length;$('#submit').hidden=checked;$('#submit').textContent='ส่งคำตอบและตรวจคะแนน'}
+function goQ(k){qi=Math.max(0,Math.min(Q.length-1,k));renderQuiz()}
+$('#quiz').addEventListener('click',e=>{
+ const d=e.target.closest('.qd');if(d){sfx.tap();goQ(+d.dataset.k);return}
+ if(e.target.closest('#qPrev')){sfx.tap();goQ(qi-1);return}if(e.target.closest('#qNext')){sfx.tap();goQ(qi+1);return}
+ const b=e.target.closest('.opt');if(!b||checked)return;ans[qi]=+b.dataset.o;sfx.tap();
+ $('#quiz').querySelectorAll('.opt').forEach(o=>{o.classList.toggle('pick',o===b);o.setAttribute('aria-pressed',o===b)});replay(b,'pop');
+ const n=ans.filter(a=>a>=0).length;$('#answered').textContent=n<Q.length?`ตอบแล้ว ${n} จาก ${Q.length} ข้อ`:'ตอบครบแล้ว กดส่งคำตอบได้เลย';$('#submit').disabled=n<Q.length;
+ $('#quiz').querySelector(`.qd[data-k="${qi}"]`).classList.add('a');
+ const nx=Q.findIndex((x,k)=>k>qi&&ans[k]<0),nx2=nx>=0?nx:ans.findIndex(a=>a<0);
+ if(nx2>=0)qT=setTimeout(()=>goQ(nx2),550);else{replay($('#submit'),'pop')}});
+const medal=(c1,c2,t)=>`<svg class="medal" viewBox="0 0 120 120" role="img" aria-label="เหรียญ${t}"><path d="M38 6h18l10 34H48zM82 6H64L54 40h18z" fill="#ff6b3d"/><circle cx="60" cy="72" r="42" fill="${c1}"/><circle cx="60" cy="72" r="32" fill="${c2}"/><g transform="translate(60 74) scale(.11)"><use href="#mas" width="400" height="500" x="-200" y="-250"/></g></svg>`;
+$('#submit').onclick=()=>{
+ if(checked)return;
+ checked=true;qi=0;$('#s5').classList.add('reviewing');const s=ans.filter((a,i)=>a===Q[i][2]).length;lastScore=s;
+ const tier=s===Q.length?['#e2b93b','#f5d76e','ทอง','นักสำรวจโภชนาการระดับทอง']:s>=Math.ceil(Q.length*.75)?['#a9b4bd','#d6dde2','เงิน','นักสำรวจโภชนาการระดับเงิน']:['#b8743f','#d99a64','ทองแดง','นักสำรวจโภชนาการฝึกหัด'];
+ done.add(5);renderTrack();
+ $('#result').innerHTML=`<div class="result">${medal(tier[0],tier[1],tier[2])}<div><div class="score">${s}/${Q.length}</div><h3>${tier[3]}</h3><p class="muted">${s>=Math.ceil(Q.length*.75)?"ผ่านภารกิจครบ 5 ด่าน ดูเฉลยทีละข้อได้ด้านล่าง":"ผ่านครบ 5 ด่านแล้ว ลองทำอีกครั้งเพื่อลุ้นเหรียญที่สูงขึ้นได้นะ"}</p></div><div class="resAct"><button class="btn big" id="toEnd"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 9h10M7 12.5h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="16" r="3.2" fill="currentColor"/><path d="M15.5 18.5l-1 3.5 2.5-1.3 2.5 1.3-1-3.5" fill="currentColor"/></svg><span>รับประกาศนียบัตร</span></button><button class="btn ghost" id="retake"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M4 4v5h5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ทำแบบทดสอบอีกครั้ง</span></button></div></div>`;
+ renderQuiz();window.scrollTo({top:0,behavior:RM.matches?'auto':'smooth'});
+ const sc=$('#result .score');sc.setAttribute('aria-label',`${s} จาก ${Q.length}`);countUp(sc,s,0,'','/'+Q.length);
+ sfx.fanfare(s>=Math.ceil(Q.length*.75));react();setTimeout(()=>confetti(s===Q.length?220:s>=Math.ceil(Q.length*.75)?130:40),350);
+};
+renderQuiz();
+
+go(1,true);
+/* decorative background for cover + header */
+{const P=[['dLeaf',2,10,70,-20,.0],['dHalf',95,14,64,18,1.2],['dSlice',50,97,80,12,2.1],['dSeed',97,90,40,0,.6],['dLeaf',97,55,60,140,1.8],['dSlice',56,4,64,-10,2.8],['dHalf',2,92,52,-16,3.3],['dLeaf',72,96,56,30,.9],['dSeed',52,30,26,0,2.4],['dSlice',95,74,50,-25,3.8],['dLeaf',53,62,44,200,1.4],['dSeed',1,55,22,0,3.0]];
+ const mk=(n,op)=>`<div class="deco" aria-hidden="true" style="--op:${op}">${P.slice(0,n).map(([id,x,y,w,r,d])=>`<svg class="dp" viewBox="${id==='dLeaf'?'-4 -40 96 80':id==='dHalf'?'0 0 400 500':id==='dSlice'?'0 0 120 60':'0 0 100 100'}" style="left:${x}%;top:${y}%;width:${w}px;--r:${r}deg;animation-delay:-${d}s"><use href="#${id}"/></svg>`).join('')}<svg class="hill" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 70Q200 10 420 52T860 40T1200 60V120H0Z" fill="#3c6b24"/><path d="M0 96Q260 54 520 86T1000 74T1200 90V120H0Z" fill="#285016"/></svg></div>`;
+ $('#cover').insertAdjacentHTML('afterbegin',mk(12,.55));$('header.band').insertAdjacentHTML('afterbegin',mk(7,.35))}
+
+$('#toRefs').addEventListener('click',e=>{e.preventDefault();const d=$('#refs');d.open=true;d.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'start'})});
+/* cover + finale */
+const tip2=$('#s2tip').innerHTML,tip4=$('#s4tip').innerHTML;
+function showCover(){document.body.classList.add('oncover');window.scrollTo(0,0);replay($('.bigmas'),'hop')}
+$('#pname').addEventListener('keydown',e=>{if(e.key==='Enter')$('#goStart').click()});
+$('#goStart').onclick=()=>{sfx.unlock();document.body.classList.remove('oncover');go(1,true);window.scrollTo(0,0);replay($('header .mascot'),'hop')};
+$('.bigmas').addEventListener('click',()=>{replay($('.bigmas'),'hop');sfx.pop()});
+let rtArm=0;
+function retakeQuiz(){checked=false;ans.fill(-1);qi=0;$('#s5').classList.remove('reviewing');$('#result').innerHTML='';renderQuiz();sfx.whoosh();window.scrollTo({top:0,behavior:RM.matches?'auto':'smooth'})}
+$('#result').addEventListener('click',e=>{if(e.target.closest('#toEnd')){sfx.tap();go(6);return}
+ const r=e.target.closest('#retake');if(!r)return;
+ if(!r.classList.contains('arm')){r.classList.add('arm');r.querySelector('span').textContent='กดอีกครั้งเพื่อเริ่มใหม่ คำตอบเดิมจะหายไป';sfx.tap();clearTimeout(rtArm);rtArm=setTimeout(()=>{if(r.isConnected){r.classList.remove('arm');r.querySelector('span').textContent='ทำแบบทดสอบอีกครั้ง'}},4000);return}
+ clearTimeout(rtArm);retakeQuiz()});
+const tierOf=s=>s===Q.length?['#e2b93b','#f5d76e','ทอง','นักสำรวจโภชนาการระดับทอง']:s>=Math.ceil(Q.length*.75)?['#a9b4bd','#d6dde2','เงิน','นักสำรวจโภชนาการระดับเงิน']:['#b8743f','#d99a64','ทองแดง','นักสำรวจโภชนาการฝึกหัด'];
+function renderCert(){const s=lastScore,t=tierOf(s),nm=($('#pname').value||'').trim()||'นักสำรวจสุขภาพ';
+ let d='';try{d=new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric'})}catch(e){}
+ $('#cert').innerHTML=`<div class="certIn"><svg class="cm l" viewBox="0 0 400 500" aria-hidden="true"><use href="#mas"/></svg>
+ <p class="kick">ประกาศนียบัตรนักสำรวจโภชนาการ</p><p class="yay">ยินดีด้วย!</p><p class="muted">มอบให้</p><p class="who">${esc(nm)}</p>
+ <p>ผ่านภารกิจ “ทำไมต้อง​อะ⁠โว⁠คา⁠โด?” ครบทั้ง 5 ด่าน</p>${medal(t[0],t[1],t[2])}<p class="tier">${t[3]}</p>
+ <div class="stats"><div><b>5/5</b><span>จุดสารอาหารที่เก็บได้</span></div><div><b>${mres.filter(Boolean).length}/${myths.length}</b><span>ความเชื่อที่แยกถูก</span></div><div><b>${shownK}</b><span>kcal ในจานสุขภาพ</span></div><div><b>${s}/${Q.length}</b><span>คะแนนแบบทดสอบ</span></div></div>
+ <blockquote>​อะ⁠โว⁠คา⁠โดมีไขมันไม่อิ่มตัวเชิงเดี่ยว ใยอาหาร และแร่ธาตุที่เป็นประโยชน์ แต่ไม่ใช่อาหารวิเศษ ควรรับประทานร่วมกับอาหารหลากหลายอย่างสมดุล</blockquote>
+ ${d?`<p class="muted">${d}</p>`:''}</div>`}
+const go0=go;go=function(k,init){if(k===6){renderCert();go0(6,init);sfx.fanfare(true);setTimeout(()=>confetti(lastScore>=Math.ceil(Q.length*.75)?220:120),250);replay($('.certIn'),'pop');return}go0(k,init)};
+$('#seeAns').onclick=()=>{go(5);setTimeout(()=>$('#quiz').scrollIntoView({behavior:RM.matches?'auto':'smooth'}),50)};
+function resetAll(){
+ gi=0;gAns.length=0;renderWarm();
+ cutDone=false;cutting=false;lastSnd=0;setCut(0);pitOut=false;twisting=false;pitRot=0;pitAcc=0;pitTick=0;setPit();sliced.clear();slicing=false;$('#slices').innerHTML='';$('#sguides').innerHTML='';document.querySelectorAll('.spot').forEach(x=>x.classList.remove('on'));$('#knife2').style.display='none';band={};$('#avo').classList.remove('cut','ready','pit','pitout','slice');$('#cutBtn').hidden=false;$('#cutBtn').textContent='ผ่าด้วยปุ่มแทน';seen.clear();got.clear();curSpot=-1;$('#s2tip').innerHTML=tip2;showFact(-1);
+ mi=0;mres.length=0;$('#mythNext').onclick=mythNextH;renderMyth();
+ pick.length=0;avo=0;passed=false;lastMood='';$('#s4tip').innerHTML=tip4;plateChanged();goStep(0);
+ checked=false;ans.fill(-1);lastScore=0;qi=0;$('#s5').classList.remove('reviewing');$('#result').innerHTML='';renderQuiz();
+ done.clear();unlocked=1;go0(1,true)}
+$('#replay').onclick=()=>{sfx.whoosh();resetAll();showCover()};
+
+}
+</script>
+</body>
+</html>
