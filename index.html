@@ -60,7 +60,7 @@ button{font:inherit;color:inherit}
 .muted{color:var(--soft);font-size:15px}
 /* stage 2 */
 .lab{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
-.avo{position:relative;max-width:420px;width:100%;margin:0 auto;aspect-ratio:400/500}
+.avo{position:relative;max-width:min(420px,calc((100vh - 120px)*.8));max-width:min(420px,calc((100dvh - 120px)*.8));width:100%;margin:0 auto;aspect-ratio:400/500}
 .avo svg{position:absolute;inset:0;width:100%;height:100%}
 .spot{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:var(--acc);color:#fff;font:600 22px "Mitr",sans-serif;cursor:pointer;box-shadow:0 4px 12px #0004;animation:pulse 1.8s infinite}
 .spot.seen{background:var(--skin);animation:none}
@@ -240,7 +240,7 @@ input[type=range]{width:100%;accent-color:var(--acc);height:44px}
 #plateCard{grid-area:plate}#pantry{grid-area:pantry}#missionCard{grid-area:mission}
 @media(min-width:760px){.k3{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:"plate pantry" "mission pantry";align-items:start}}
 @media(min-width:1100px){.k3{grid-template-columns:300px minmax(0,1fr) 300px;grid-template-areas:"plate pantry mission"}.k3 .plate{max-width:270px}.k3 .card{padding:18px}.k3 .fgrid{grid-template-columns:1fr 1fr}.k3 .fcard{min-height:68px}.mi{padding:6px 8px;min-height:40px}.k3 .ask b{font-size:19px}}
-@media(min-width:821px){.bench{position:sticky;top:12px;align-self:start}.avo{max-width:360px}}
+@media(min-width:821px){.bench{position:sticky;top:12px;align-self:start}.avo{max-width:min(360px,calc((100vh - 120px)*.8));max-width:min(360px,calc((100dvh - 120px)*.8))}}
 .catnav{display:flex;justify-content:space-between;gap:10px;margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 .catnav .lnk:last-child{margin-inline-start:auto}
 .lnk{min-height:44px;padding:8px 6px;border:0;background:none;color:var(--skin);font:500 16px "Mitr",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
@@ -839,11 +839,12 @@ svgA.addEventListener('pointermove',e=>{if(!twisting)return;const p=svgPt(e),a=p
 const endTwist=()=>{if(!twisting)return;twisting=false;if(pitDown&&pitDown.moved<.15){const t0=performance.now(),from=pitRot;sfx.tap();const f=n=>{const k=Math.min(1,(n-t0)/220);const step=72*Math.PI/180;const cur=from+72*k;twist((cur-pitRot)*Math.PI/180);if(k<1&&!pitOut)requestAnimationFrame(f)};requestAnimationFrame(f)}};
 svgA.addEventListener('pointerup',endTwist);svgA.addEventListener('pointercancel',()=>{twisting=false});
 svgA.addEventListener('pointerdown',e=>{if(cutDone)return;const p=svgPt(e);
- if(Math.abs(p.x-200)<80&&p.y<Y0+(Y1-Y0)*prog+110){cutting=true;svgA.setPointerCapture(e.pointerId);e.preventDefault()}});
+ if(Math.abs(p.x-200)<80&&p.y<Y0+(Y1-Y0)*prog+110){cutting=true;svgA.setPointerCapture(e.pointerId);e.preventDefault();fitAvo()}});
 svgA.addEventListener('pointermove',e=>{if(!cutting)return;const p=svgPt(e);
  if(Math.abs(p.x-200)>100){cutting=false;retract('มีดหลุดเส้นแล้ว!');return}
- const np=Math.max(prog,Math.min(1,(p.y-Y0)/(Y1-Y0)));if(np-lastSnd>.07){lastSnd=np;noise(0,.06,.1,3200)}setCut(np);if(np>=.92)finishCut()});
-const endCut=()=>{if(cutting&&!cutDone){cutting=false;lastSnd=0;retract('เกือบแล้ว! ต้องลากลงไปให้สุดเส้น')}};
+ const np=Math.max(prog,Math.min(1,(p.y-Y0)/(Y1-Y0)));if(np-lastSnd>.07){lastSnd=np;noise(0,.06,.1,3200)}setCut(np);if(np>=.8)finishCut()});
+const endCut=()=>{if(cutting&&!cutDone){if(prog>=.7){finishCut();return}cutting=false;lastSnd=0;retract('เกือบแล้ว! ต้องลากลงไปให้สุดเส้น')}};
+function fitAvo(){const r=$('#avo').getBoundingClientRect(),h=innerHeight;if(r.bottom>h-8)scrollBy(0,Math.min(r.top-8,r.bottom-h+16));else if(r.top<0)scrollBy(0,r.top-8)}
 svgA.addEventListener('pointerup',endCut);svgA.addEventListener('pointercancel',endCut);
 $('#cutBtn').onclick=()=>{if(cutDone){if(pitOut){const n=SL.findIndex((l,i)=>!sliced.has(i));if(n>=0)sliceAt(n);return}if(!pitOut&&$('#avo').classList.contains('pit')){let last=performance.now();const f=n=>{twist(Math.min(.3,(n-last)/1000*7));last=n;if(!pitOut)requestAnimationFrame(f)};requestAnimationFrame(f)}return}const t0=performance.now(),from=prog;const f=n=>{const k=Math.min(1,(n-t0)/(RM.matches?1:600));setCut(from+(1-from)*k);if(k<1)requestAnimationFrame(f);else finishCut()};requestAnimationFrame(f)};
 /* facts + questions */
