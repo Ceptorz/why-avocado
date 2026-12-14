@@ -742,7 +742,7 @@ function renderTrack(){
 }
 function go(k,init){autoStop();cur=k;if(k>unlocked)unlocked=k;
  if(!init)sfx.whoosh();
- document.querySelectorAll('.stage').forEach(s=>s.classList.toggle('show',s.id==='s'+k));renderTrack();if(!init)window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ document.querySelectorAll('.stage').forEach(s=>s.classList.toggle('show',s.id==='s'+k));renderTrack();const rmb=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';if(!init){if(k===2&&!cutDone)requestAnimationFrame(()=>$('#avo').scrollIntoView({behavior:rmb,block:'center'}));else window.scrollTo({top:0,behavior:rmb})}}
 $('#track').addEventListener('click',e=>{const b=e.target.closest('.step');if(b&&!b.disabled)go(+b.dataset.k)});
 $('header .mascot').addEventListener('click',()=>{replay($('header .mascot'),'hop');sfx.pop()});
 
