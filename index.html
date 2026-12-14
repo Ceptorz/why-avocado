@@ -733,7 +733,7 @@ let autoT=0;
 function autoGo(btn,ms,fn){clearTimeout(autoT);if(!btn)return;btn.classList.remove('autofill');void btn.offsetWidth;btn.style.setProperty('--ad',ms+'ms');btn.classList.add('autofill');autoT=setTimeout(()=>{btn.classList.remove('autofill');fn()},ms)}
 function autoStop(){clearTimeout(autoT);document.querySelectorAll('.autofill').forEach(b=>b.classList.remove('autofill'))}
 const react=k=>{replay(document.querySelector('.stage.show .guide svg'),'hop');if(k)replay(k,'shake')};
-function countUp(el,to,dec,pre,suf){if(RM.matches){el.textContent=pre+to.toFixed(dec)+suf;return}const t0=performance.now(),D=800;const f=now=>{const k=Math.min(1,(now-t0)/D),e=1-(1-k)**3;el.textContent=pre+(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function countUp(el,to,dec,pre,suf){if(RM.matches){el.textContent=pre+to.toFixed(dec)+suf;return}const t0=performance.now(),D=800;const f=now=>{const k=Math.max(0,Math.min(1,(now-t0)/D)),e=1-(1-k)**3;el.textContent=pre+(to*e).toFixed(dec)+suf;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=['เปิดภารกิจ','ผ่า​อะ⁠โว⁠คา⁠โด','จริงหรือไม่?','จัดจานสุขภาพ','ทดสอบความรู้'];
 let unlocked=1,cur=1;const done=new Set();
@@ -963,7 +963,7 @@ function renderPlate(newId){const idx={};posOf={};
  $('#onPlate').innerHTML=pick.map(id=>{const x=F[id],i=idx[x.g]=(idx[x.g]??-1)+1,[px,py]=slots[x.g][i]||slots[x.g][0];posOf[id]=[px,py];
   return `<g transform="translate(${px} ${py})" class="pi" data-id="${id}" tabindex="0" role="button" aria-label="เอา${x.n}ออกจากจาน"><g class="pin${id===newId?' pop':''}"><circle r="34" fill="#fff" opacity=".6"/><use href="#f-${id}" x="-30" y="-30" width="60" height="60"/></g></g>`}).join('');
  $('#secLbl').style.display=pick.length?'none':''}
-function tween(el,from,to,dec){if(RM.matches||from===to){el.textContent=to.toFixed(dec);return}const t0=performance.now();const f=n=>{const k=Math.min(1,(n-t0)/500),e=1-(1-k)**3;el.textContent=(from+(to-from)*e).toFixed(dec);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
+function tween(el,from,to,dec){if(RM.matches||from===to){el.textContent=to.toFixed(dec);return}const t0=performance.now();const f=n=>{const k=Math.max(0,Math.min(1,(n-t0)/500)),e=1-(1-k)**3;el.textContent=(from+(to-from)*e).toFixed(dec);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)}
 function totals(){const gr=portions[avo][1];return{kcal:pick.reduce((s,i)=>s+F[i].k,0)+gr*1.6,fat:pick.reduce((s,i)=>s+F[i].f,0)+gr*.147,gr}}
 function missions(){const v=cnt('veg'),c=cnt('carb'),p=cnt('prot'),{kcal,fat}=totals(),pl=portions[avo][0];
  const top=pick.slice().sort((a,b)=>F[b].f-F[a].f)[0];
@@ -1028,8 +1028,9 @@ function renderStep(){
 function clearAdv(){clearTimeout(advT);$('#stepBody').classList.remove('busy')}
 function goStep(i){clearAdv();cs=Math.max(0,Math.min(4,i));renderStep();const sb=$('#stepBody');replay(sb,'flip');if(!RM.matches){sb.classList.add('busy');clearTimeout(sb._bt);sb._bt=setTimeout(()=>sb.classList.remove('busy'),460)}}
 function msg(t){const m=$('#stepMsg');if(m){m.innerHTML=`<b>${t}</b>`;replay(m,'pop')}}
-function plateChanged(kind,newId){clearAdv();renderPlate(newId);const ok=evalPlate();renderStep();replay($('#plate'),'wob');if(kind==='avo')replay($('#paP'),'pop');
- if(ok&&!passed){sfx.unlock();react();confetti(90,$('#plate'));$('#s4tip').innerHTML='<b>ภารกิจสำเร็จ!</b> จานนี้ผ่านครบทั้ง 5 ข้อ กดปุ่ม “ไปด่านที่ 5” ด้านล่างได้เลย';replay($('#s4 .bubble'),'pop')}passed=ok}
+function plateChanged(kind,newId){clearAdv();renderPlate(newId);const ok=evalPlate(),was=passed;passed=ok;renderStep();replay($('#plate'),'wob');if(kind==='avo')replay($('#paP'),'pop');
+ if(!ok&&was)$('#s4tip').innerHTML=tip4;
+ if(ok&&!was){sfx.unlock();react();confetti(90,$('#plate'));$('#s4tip').innerHTML='<b>ภารกิจสำเร็จ!</b> จานนี้ผ่านครบทั้ง 5 ข้อ กดปุ่ม “ไปด่านที่ 5” ด้านล่างได้เลย';replay($('#s4 .bubble'),'pop')}}
 function autoNext(){const S=steps[cs];const full=S.g==='avo'?avo>0:cnt(S.g)>=S.max;if(full&&cs<4){$('#stepBody').classList.add('busy');advT=setTimeout(()=>goStep(cs+1),700)}}
 function addFood(id){const x=F[id],S=steps.find(s=>s.g===x.g);
  if(pick.includes(id)){pick.splice(pick.indexOf(id),1);sfx.unpop();plateChanged(x.g);return}
