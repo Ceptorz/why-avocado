@@ -36,6 +36,8 @@ header{background:var(--skin);color:#f2f6c4;padding-bottom:0}
 .step[disabled]{opacity:.45;cursor:not-allowed}
 .step.on{background:var(--flesh);color:var(--skin2);border-color:var(--flesh)}.step.on b{background:var(--skin);}
 .step.done b{background:var(--acc)}
+.step.locked{opacity:.55;cursor:not-allowed}.step.locked b{background:#3c5a2a;font-size:14px}
+#trackMsg{margin:6px 0 0;padding:6px 12px;border-radius:10px;background:#fff3c4;color:#5a3a00;font:500 14px/1.4 "Mitr",sans-serif;animation:tst 3s forwards}
 .stage{display:none}.stage.show{display:block;animation:rise .35s ease}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.stage.show{animation:none}.spot{animation:none!important}}
@@ -737,13 +739,21 @@ function countUp(el,to,dec,pre,suf){if(RM.matches){el.textContent=pre+to.toFixed
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names=['เปิดภารกิจ','ผ่า​อะ⁠โว⁠คา⁠โด','จริงหรือไม่?','จัดจานสุขภาพ','ทดสอบความรู้'];
 let unlocked=1,cur=1;const done=new Set();
+const left24=()=>[2,3,4].filter(k=>!done.has(k));
+const nextOpen=p=>{const l=left24();if(!l.length)return 5;return l.includes(p)?p:l[0]};
+const goLbl=n=>n===5?'ไปด่านที่ 5 →':`ไปด่านที่ ${n}`;
+function syncDone(){try{if(cutDone&&got.size===5)done.add(2);if(passed)done.add(4)}catch(e){}renderTrack()}
 function renderTrack(){
- $('#track').innerHTML=names.map((n,i)=>{const k=i+1;return `<button class="step${k===cur?' on':''}${done.has(k)?' done':''}" data-k="${k}" ${k>unlocked?'disabled':''} aria-current="${k===cur?'step':'false'}"><b>${k}</b><span>${n}</span></button>`}).join('');
+ const lock5=left24().length>0;
+ $('#track').innerHTML=names.map((n,i)=>{const k=i+1;const dis=k===1?false:k<=4?unlocked<2:k===5?lock5:k>unlocked;const lk=k===5&&dis;return `<button class="step${k===cur?' on':''}${done.has(k)?' done':''}${lk?' locked':''}" data-k="${k}" ${dis&&!lk?'disabled':''} ${lk?'aria-disabled="true" title="เล่นด่าน 2–4 ให้ครบก่อน"':''} aria-current="${k===cur?'step':'false'}"><b>${lk?'🔒':k}</b><span>${n}</span></button>`}).join('');
+ try{const a=$('#to3'),b=$('#to5');if(a)a.textContent=goLbl(nextOpen(3));if(b)b.textContent=goLbl(nextOpen(5))}catch(e){}
 }
 function go(k,init){autoStop();cur=k;if(k>unlocked)unlocked=k;
  if(!init)sfx.whoosh();
  document.querySelectorAll('.stage').forEach(s=>s.classList.toggle('show',s.id==='s'+k));renderTrack();const rmb=matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth';if(!init){if(k===2&&!cutDone)requestAnimationFrame(()=>$('#avo').scrollIntoView({behavior:rmb,block:'center'}));else window.scrollTo({top:0,behavior:rmb})}}
-$('#track').addEventListener('click',e=>{const b=e.target.closest('.step');if(b&&!b.disabled)go(+b.dataset.k)});
+$('#track').addEventListener('click',e=>{const b=e.target.closest('.step');if(!b||b.disabled)return;
+ if(b.classList.contains('locked')){sfx.wrong();replay(b,'shake');let m=$('#trackMsg');if(!m){m=document.createElement('p');m.id='trackMsg';m.setAttribute('role','status');$('#track').after(m)}m.textContent=`ด่าน 5 จะเปิดเมื่อเล่นครบ ยังเหลือ: ${left24().map(k=>'ด่าน '+k).join(', ')}`;replay(m,'tst');return}
+ go(+b.dataset.k)});
 $('header .mascot').addEventListener('click',()=>{replay($('header .mascot'),'hop');sfx.pop()});
 
 /* stage 1 */
@@ -874,7 +884,7 @@ function openSpot(k){autoStop();curSpot=k;seen.add(k);sfx.pop();showFact(k);cons
  else{const r=$('#fact').getBoundingClientRect();if(r.top<0||r.top>innerHeight*.5)$('#fact').scrollIntoView({behavior:bh,block:'start'})}}
 $('#avo').addEventListener('click',e=>{const b=e.target.closest('.spot');if(!b||!sliced.has(+b.dataset.i))return;openSpot(+b.dataset.i)});
 $('#fact').addEventListener('click',e=>{const b=e.target.closest('#spotQ .opt');if(!b||b.disabled)return;const s=spots[curSpot],j=+b.dataset.j;
- if(j===s.q[2]){got.add(curSpot);b.classList.add('right');$('#spotQ').querySelectorAll('.opt').forEach(o=>o.disabled=true);
+ if(j===s.q[2]){got.add(curSpot);syncDone();b.classList.add('right');$('#spotQ').querySelectorAll('.opt').forEach(o=>o.disabled=true);
   $('#spotFb').innerHTML=`<div class="note pop"><b>ถูกต้อง เก็บจุดนี้แล้ว!</b> ${s.q[3]}</div>`;
   $('#fact .chips').outerHTML=`<div class="chips">${spots.map((x,k)=>`<span class="chip${got.has(k)?' ok':''}">${got.has(k)?'✓ ':''}${x.t}</span>`).join('')}</div>`;
   updSpots();replay(document.querySelector(`.spot[data-i="${curSpot}"]`),'pop');
@@ -885,7 +895,7 @@ $('#fact').addEventListener('click',e=>{const b=e.target.closest('#spotQ .opt');
  else{b.classList.add('wrong');b.disabled=true;sfx.wrong();react($('#qbox'));$('#spotFb').innerHTML=`<div class="note pop"><b>ยังไม่ใช่</b> ลองอ่านข้อมูลด้านบนอีกครั้ง แล้วเลือกใหม่</div>`}});
 showFact(-1);
 $('#to3').onclick=()=>{
- if(cutDone&&got.size===5){done.add(2);go(3);return}
+ if(cutDone&&got.size===5){done.add(2);go(nextOpen(3));return}
  sfx.wrong();replay($('#to3'),'shake');
  if(!cutDone){tip('<b>ยังไปต่อไม่ได้นะ</b> ต้องผ่า​อะ⁠โว⁠คา⁠โดก่อน ลากมีดตามเส้นประจากบนลงล่างให้สุด');$('#avo').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});return}
  if(pitOut&&sliced.size<5&&!spots.some((x,k)=>seen.has(k)&&!got.has(k))){tip(`<b>ยังไปต่อไม่ได้นะ</b> ยังหั่นไม่ครบ เหลืออีก ${5-sliced.size} แว่น ลากมีดจากขอบหนึ่งไปอีกขอบตามเส้นประ`);$('#avo').scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});return}
@@ -932,7 +942,7 @@ const mythNextH=()=>{autoStop();
  $('#mythNo').textContent='สรุปด่านที่ 3';
  $('#mythFb').innerHTML=`<div class="note">หลักจำง่าย: ถ้าข้อความบอกว่าอาหารชนิดเดียว “รักษา” โรคได้ หรือ “กินเท่าไรก็ได้” ให้ตั้งคำถามและตรวจสอบกับแหล่งข้อมูลที่เชื่อถือได้ก่อนเชื่อหรือแชร์</div>`;
  $('#tfT').disabled=$('#tfF').disabled=true;
- const nx=$('#mythNext');nx.textContent='ไปด่านที่ 4';nx.onclick=()=>{done.add(3);go(4)};
+ done.add(3);renderTrack();const nx=$('#mythNext');nx.textContent=goLbl(nextOpen(4));nx.onclick=()=>{done.add(3);go(nextOpen(4))};
 };
 $('#mythNext').onclick=mythNextH;
 renderMyth();
@@ -1029,7 +1039,7 @@ function renderStep(){
 function clearAdv(){clearTimeout(advT);$('#stepBody').classList.remove('busy')}
 function goStep(i){clearAdv();cs=Math.max(0,Math.min(4,i));renderStep();const sb=$('#stepBody');replay(sb,'flip');if(!RM.matches){sb.classList.add('busy');clearTimeout(sb._bt);sb._bt=setTimeout(()=>sb.classList.remove('busy'),460)}}
 function msg(t){const m=$('#stepMsg');if(m){m.innerHTML=`<b>${t}</b>`;replay(m,'pop')}}
-function plateChanged(kind,newId){clearAdv();renderPlate(newId);const ok=evalPlate(),was=passed;passed=ok;renderStep();replay($('#plate'),'wob');if(kind==='avo')replay($('#paP'),'pop');
+function plateChanged(kind,newId){clearAdv();renderPlate(newId);const ok=evalPlate(),was=passed;passed=ok;if(ok)syncDone();renderStep();replay($('#plate'),'wob');if(kind==='avo')replay($('#paP'),'pop');
  if(!ok&&was)$('#s4tip').innerHTML=tip4;
  if(ok&&!was){sfx.unlock();react();confetti(90,$('#plate'));$('#s4tip').innerHTML='<b>ภารกิจสำเร็จ!</b> จานนี้ผ่านครบทั้ง 5 ข้อ กดปุ่ม “ไปด่านที่ 5” ด้านล่างได้เลย';replay($('#s4 .bubble'),'pop')}}
 function autoNext(){const S=steps[cs];const full=S.g==='avo'?avo>0:cnt(S.g)>=S.max;if(full&&cs<4){$('#stepBody').classList.add('busy');advT=setTimeout(()=>goStep(cs+1),700)}}
@@ -1061,7 +1071,7 @@ $('#plate').addEventListener('click',e=>{const g=e.target.closest('.pi');if(g){c
 $('#plate').addEventListener('keydown',e=>{const g=e.target.closest('.pi');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 $('#clearPlate').onclick=()=>{pick.length=0;avo=0;sfx.whoosh();plateChanged();goStep(0)};
 $('#to5').onclick=()=>{
- if(passed){done.add(4);go(5);return}
+ if(passed){done.add(4);go(nextOpen(5));return}
  sfx.wrong();replay($('#to5'),'shake');const M=missions(),m=M.find(x=>!x.ok);
  $('#s4tip').innerHTML=`<b>ยังไปต่อไม่ได้นะ</b> ภารกิจที่ยังไม่ผ่านคือ “${m.t}” (ตอนนี้: ${m.now})${m.why?' '+m.why:''}`;replay($('#s4 .bubble'),'pop');
  goStep(m.s);const ms=$('#s4 .mission');ms.scrollIntoView({behavior:RM.matches?'auto':'smooth',block:'center'});replay(ms,'glow')};
